@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users: read/write own doc
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Providers: public read for verified, provider writes own (except server-only fields)
+    match /providers/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.status == resource.data.status;
+    }
+
+    // Bookings: participants or admin claim can read; customer creates
+    match /bookmarks/{bookingId} {
+      allow read: if request.auth != null
+                  && (request.auth.uid == resource.data.customerId
+                      || request.auth.uid == resource.data.providerId
+                      || request.auth.token.admin == true);
+      allow create: if request.auth != null;
+    }
+
+    // Complaints: customer creates own; admin reads/updates
+    match /complaints/{complaintId} {
+      allow read: if request.auth != null
+                  && (request.auth.uid == resource.data.customerId
+                      || request.auth.token.admin == true);
+      allow create: if request.auth != null;
+      allow update: if request.auth.token.admin == true;
+    }
+
+    // Admin allowlist: Functions only
+    match /adminAllowlist/{email} {
+      allow read, write: if false;
+    }
+
+    // Notifications: user reads own
+    match /notifications/{uid}/items/{notifId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

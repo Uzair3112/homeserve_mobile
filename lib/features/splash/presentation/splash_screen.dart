@@ -25,8 +25,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     if (!mounted) return;
 
     final authState = ref.read(authProvider);
-    if (authState.isAuthenticated) {
-      final role = authState.user!.role;
+    if (authState.status == AuthStatus.loading) {
+      await Future.delayed(const Duration(seconds: 1));
+    }
+
+    if (!mounted) return;
+    final updated = ref.read(authProvider);
+
+    if (updated.isAuthenticated) {
+      final role = updated.user!.role;
       if (role == UserRole.provider) {
         context.go('/provider/dashboard');
       } else {
@@ -65,6 +72,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               style: TextStyle(
                 fontSize: 16,
                 color: AppColors.textSecondary,
+              ),
+            ),
+            SizedBox(height: AppConstants.spacingXxl),
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.accent,
               ),
             ),
           ],

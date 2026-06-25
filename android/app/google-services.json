@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "50352381107",
+    "project_id": "homeserve-3f23b",
+    "storage_bucket": "homeserve-3f23b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:50352381107:android:afd8f86136871cd2cde4c6",
+        "android_client_info": {
+          "package_name": "com.example.homeserve_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmMRzmBTP2iqotraJjQsxxTFVkU7sJPYs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,4 +1,6 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../services/auth/firebase_auth_service.dart';
 import '../domain/auth_user.dart';
 import 'mock_data.dart';
 
@@ -15,7 +17,7 @@ class AuthState {
 
   AuthState copyWith({AuthStatus? status, AuthUser? user, String? error}) {
     return AuthState(
-      status: error != null ? AuthStatus.unauthenticated : (status ?? this.status),
+      status: status ?? this.status,
       user: user ?? this.user,
       error: error,
     );
@@ -28,15 +30,41 @@ class AuthState {
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier() : super(const AuthState());
+  final FirebaseAuthService? _firebaseAuth;
+
+  AuthNotifier(this._firebaseAuth) : super(const AuthState(status: AuthStatus.loading)) {
+    _checkExistingSession();
+  }
+
+  Future<void> _checkExistingSession() async {
+    if (_firebaseAuth != null) {
+      final user = await _firebaseAuth!.getCurrentUser();
+      if (user != null) {
+        state = AuthState(status: AuthStatus.authenticated, user: user);
+        return;
+      }
+    }
+    state = const AuthState();
+  }
+
+  bool get _useFirebase => _firebaseAuth != null;
 
   Future<void> loginWithEmail(String email, String password) async {
-    state = state.copyWith(status: AuthStatus.loading);
-    await Future.delayed(const Duration(milliseconds: 800));
+    state = state.copyWith(status: AuthStatus.loading, error: null);
 
+    if (_useFirebase) {
+      final result = await _firebaseAuth!.signInWithEmail(email, password);
+      result.fold(
+        (failure) => state = AuthState(error: failure.message),
+        (user) => state = AuthState(status: AuthStatus.authenticated, user: user),
+      );
+      return;
+    }
+
+    await Future.delayed(const Duration(milliseconds: 800));
     final userData = MockData.users.where((u) => u['email'] == email).firstOrNull;
     if (userData == null) {
-      state = state.copyWith(error: 'Invalid email or password');
+      state = AuthState(error: 'Invalid email or password');
       return;
     }
 
@@ -53,9 +81,18 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> signup(String name, String email, String phone, String password, UserRole role) async {
-    state = state.copyWith(status: AuthStatus.loading);
-    await Future.delayed(const Duration(milliseconds: 1000));
+    state = state.copyWith(status: AuthStatus.loading, error: null);
 
+    if (_useFirebase) {
+      final result = await _firebaseAuth!.signUp(name, email, phone, password, role);
+      result.fold(
+        (failure) => state = AuthState(error: failure.message),
+        (user) => state = AuthState(status: AuthStatus.authenticated, user: user),
+      );
+      return;
+    }
+
+    await Future.delayed(const Duration(milliseconds: 1000));
     final newUser = {
       'id': MockData.nextId,
       'name': name,
@@ -115,13 +152,29 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> verifyPhoneOtp(String phone, String otp) async {
     state = state.copyWith(status: AuthStatus.loading);
     await Future.delayed(const Duration(milliseconds: 600));
+    state = const AuthState();
   }
 
   Future<void> resetPassword(String email) async {
+    state = state.copyWith(status: AuthStatus.loading, error: null);
+
+    if (_useFirebase) {
+      final result = await _firebaseAuth!.sendPasswordReset(email);
+      result.fold(
+        (failure) => state = AuthState(error: failure.message),
+        (_) => state = const AuthState(),
+      );
+      return;
+    }
+
     await Future.delayed(const Duration(milliseconds: 500));
+    state = const AuthState();
   }
 
   void logout() {
+    if (_useFirebase) {
+      _firebaseAuth!.signOut();
+    }
     state = const AuthState();
   }
 
@@ -130,8 +183,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 }
 
+final firebaseAuthServiceProvider = Provider<FirebaseAuthService?>((ref) {
+  try {
+    return FirebaseAuthService();
+  } catch (e) {
+    return null;
+  }
+});
+
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier();
+  final firebaseAuth = ref.watch(firebaseAuthServiceProvider);
+  return AuthNotifier(firebaseAuth);
 });
 
 final mockUserProvider = Provider<AuthUser?>((ref) {
