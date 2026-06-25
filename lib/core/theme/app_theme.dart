@@ -11,7 +11,6 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.bgPrimary,
       colorScheme: const ColorScheme.dark(
         primary: AppColors.accent,
-        background: AppColors.bgPrimary,
         surface: AppColors.bgSecondary,
         error: AppColors.error,
       ),
