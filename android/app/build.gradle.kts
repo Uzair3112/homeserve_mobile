@@ -5,6 +5,12 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+val envProps = java.util.Properties()
+val envFile = rootProject.file("../.env")
+if (envFile.exists()) {
+    envFile.inputStream().use { envProps.load(it) }
+}
+
 android {
     namespace = "com.example.homeserve_mobile"
     compileSdk = flutter.compileSdkVersion
@@ -24,6 +30,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["googleMapsApiKey"] = envProps.getProperty("GOOGLE_MAPS_API_KEY", "")
     }
 
     buildTypes {

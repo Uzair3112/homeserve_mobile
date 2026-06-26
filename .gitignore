@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Project progress summary (local only, not for version control)
+PROGRESS_SUMMARY.txt
+
+# Environment variables (contains API keys/secrets)
+.env
+
+# iOS auto-generated env file (keep in sync with .env)
+ios/Runner/GoogleMapsKey.swift

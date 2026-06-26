@@ -39,6 +39,7 @@ dependencies:
   permission_handler: ^11.3.0
   geoflutterfire_plus: ^0.0.4
   fl_chart: ^0.68.0
+  flutter_dotenv: ^5.1.0
 
 dev_dependencies:
   flutter_test:
@@ -56,3 +57,4 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/translations/
+    - .env

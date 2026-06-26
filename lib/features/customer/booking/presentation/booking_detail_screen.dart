@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -176,6 +177,10 @@ class BookingDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildLocationCard(Map<String, dynamic> address) {
+    final lat = (address['lat'] as num?)?.toDouble();
+    final lng = (address['lng'] as num?)?.toDouble();
+    final hasCoords = lat != null && lng != null;
+
     return Container(
       padding: const EdgeInsets.all(AppConstants.spacingLg),
       decoration: BoxDecoration(
@@ -201,23 +206,44 @@ class BookingDetailScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppConstants.spacingMd),
-          Container(
-            height: 100,
-            decoration: BoxDecoration(
-              color: AppColors.bgTertiary,
-              borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(LucideIcons.map, size: 24, color: AppColors.textMuted),
-                  SizedBox(height: 4),
-                  Text('Map', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-                ],
-              ),
-            ),
+          SizedBox(
+            height: 160,
+            child: hasCoords
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                    child: GoogleMap(
+                      initialCameraPosition: CameraPosition(
+                        target: LatLng(lat, lng),
+                        zoom: 15,
+                      ),
+                      markers: {
+                        Marker(
+                          markerId: const MarkerId('booking_location'),
+                          position: LatLng(lat, lng),
+                        ),
+                      },
+                      zoomControlsEnabled: false,
+                      scrollGesturesEnabled: false,
+                      zoomGesturesEnabled: false,
+                      style: _mapDarkStyle,
+                    ),
+                  )
+                : Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.bgTertiary,
+                      borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                    ),
+                    child: const Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(LucideIcons.map, size: 24, color: AppColors.textMuted),
+                          SizedBox(height: 4),
+                          Text('Map unavailable', style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                        ],
+                      ),
+                    ),
+                  ),
           ),
         ],
       ),
@@ -400,3 +426,40 @@ class BookingDetailScreen extends ConsumerWidget {
     return const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
   }
 }
+
+const String _mapDarkStyle = '''
+[
+  {
+    "elementType": "geometry",
+    "stylers": [{ "color": "#1A1A18" }]
+  },
+  {
+    "elementType": "labels.text.fill",
+    "stylers": [{ "color": "#B0AFA8" }]
+  },
+  {
+    "elementType": "labels.text.stroke",
+    "stylers": [{ "color": "#1A1A18" }]
+  },
+  {
+    "featureType": "road",
+    "elementType": "geometry",
+    "stylers": [{ "color": "#2A2A28" }]
+  },
+  {
+    "featureType": "road",
+    "elementType": "labels.text.fill",
+    "stylers": [{ "color": "#6B6A64" }]
+  },
+  {
+    "featureType": "water",
+    "elementType": "geometry",
+    "stylers": [{ "color": "#222220" }]
+  },
+  {
+    "featureType": "poi",
+    "elementType": "geometry",
+    "stylers": [{ "color": "#222220" }]
+  }
+]
+''';

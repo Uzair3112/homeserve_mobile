@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -21,6 +22,14 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
   String? _selectedService;
   bool _isListView = true;
   SortOption _sort = SortOption.topRated;
+  GoogleMapController? _mapController;
+  static const LatLng _defaultLocation = LatLng(31.5204, 74.3587);
+
+  @override
+  void dispose() {
+    _mapController?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +48,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
         case SortOption.topRated:
           return (b['ratingAvg'] as num).compareTo(a['ratingAvg'] as num);
         case SortOption.lowestFee:
-          final aMin = _minFee(a);
-          final bMin = _minFee(b);
-          return aMin.compareTo(bMin);
+          return _minFee(a).compareTo(_minFee(b));
       }
     });
 
@@ -67,7 +74,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
                     title: 'No Providers Found',
                     description: 'Try selecting a different service.',
                   )
-                : _isListView ? _buildListView(filtered) : _buildMapView(),
+                : _isListView ? _buildListView(filtered) : _buildMapView(filtered),
           ),
         ],
       ),
@@ -185,28 +192,39 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
     );
   }
 
-  Widget _buildMapView() {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.all(AppConstants.spacingLg),
-        height: 300,
-        decoration: BoxDecoration(
-          color: AppColors.bgTertiary,
-          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-          border: Border.all(color: AppColors.border),
+  Widget _buildMapView(List<Map<String, dynamic>> providers) {
+    final markers = providers.asMap().entries.map((entry) {
+      final p = entry.value;
+      final loc = p['location'] as Map<String, dynamic>?;
+      if (loc == null) return null;
+      final services = (p['services'] as List<dynamic>).cast<String>();
+      return Marker(
+        markerId: MarkerId(p['id'] as String),
+        position: LatLng(
+          (loc['lat'] as num).toDouble(),
+          (loc['lng'] as num).toDouble(),
         ),
-        child: const Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.map, size: 48, color: AppColors.textMuted),
-              SizedBox(height: AppConstants.spacingSm),
-              Text('Map View', style: TextStyle(color: AppColors.textSecondary, fontSize: 16)),
-              Text('Google Maps integration coming soon', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-            ],
-          ),
+        infoWindow: InfoWindow(
+          title: p['displayName'] as String? ?? '',
+          snippet: services.isNotEmpty ? services.first : '',
         ),
+        onTap: () => context.go('/customer/provider-profile/${p['id']}'),
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange),
+      );
+    }).whereType<Marker>().toSet();
+
+    return GoogleMap(
+      initialCameraPosition: const CameraPosition(
+        target: _defaultLocation,
+        zoom: 12,
       ),
+      markers: markers,
+      myLocationEnabled: true,
+      myLocationButtonEnabled: true,
+      onMapCreated: (controller) {
+        _mapController = controller;
+      },
+      style: _mapDarkStyle,
     );
   }
 
@@ -216,3 +234,40 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
     return fees.values.map((e) => (e as num).toDouble()).reduce((a, b) => a < b ? a : b);
   }
 }
+
+const String _mapDarkStyle = '''
+[
+  {
+    "elementType": "geometry",
+    "stylers": [{ "color": "#1A1A18" }]
+  },
+  {
+    "elementType": "labels.text.fill",
+    "stylers": [{ "color": "#B0AFA8" }]
+  },
+  {
+    "elementType": "labels.text.stroke",
+    "stylers": [{ "color": "#1A1A18" }]
+  },
+  {
+    "featureType": "road",
+    "elementType": "geometry",
+    "stylers": [{ "color": "#2A2A28" }]
+  },
+  {
+    "featureType": "road",
+    "elementType": "labels.text.fill",
+    "stylers": [{ "color": "#6B6A64" }]
+  },
+  {
+    "featureType": "water",
+    "elementType": "geometry",
+    "stylers": [{ "color": "#222220" }]
+  },
+  {
+    "featureType": "poi",
+    "elementType": "geometry",
+    "stylers": [{ "color": "#222220" }]
+  }
+]
+''';

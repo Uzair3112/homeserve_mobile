@@ -1,4 +1,3 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../services/auth/firebase_auth_service.dart';
 import '../domain/auth_user.dart';
