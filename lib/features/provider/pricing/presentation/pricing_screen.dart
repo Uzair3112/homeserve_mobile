@@ -16,7 +16,7 @@ class PricingScreen extends ConsumerStatefulWidget {
 }
 
 class _PricingScreenState extends ConsumerState<PricingScreen> {
-  final Map<String, TextEditingController> _feeControllers = {};
+  final _visitFeeController = TextEditingController();
   int _serviceRadius = 10;
 
   @override
@@ -32,22 +32,13 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
     if (provider == null) return;
 
     _serviceRadius = provider['serviceRadiusKm'] as int? ?? 10;
-
-    final services = provider['services'] as List<dynamic>? ?? [];
-    final fees = provider['fees'] as Map<String, dynamic>? ?? {};
-
-    for (final s in services) {
-      final key = s as String;
-      final fee = fees[key] as num? ?? 0;
-      _feeControllers[key] = TextEditingController(
-        text: fee > 0 ? fee.toStringAsFixed(0) : '',
-      );
-    }
+    final fee = provider['visitFee'] as num? ?? 0;
+    _visitFeeController.text = fee > 0 ? fee.toStringAsFixed(0) : '';
   }
 
   @override
   void dispose() {
-    for (final c in _feeControllers.values) c.dispose();
+    _visitFeeController.dispose();
     super.dispose();
   }
 
@@ -57,15 +48,13 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
     final provider = ref.read(mockProviderByIdProvider(user.id));
     if (provider == null) return;
 
-    final fees = <String, double>{};
-    for (final entry in _feeControllers.entries) {
-      final fee = double.tryParse(entry.value.text);
-      if (fee != null && fee > 0) {
-        fees[entry.key] = fee;
-      }
+    final fee = double.tryParse(_visitFeeController.text);
+    if (fee == null || fee <= 0) {
+      AppSnackbar.show(context, 'Please enter a valid visit fee', type: SnackbarType.error);
+      return;
     }
 
-    provider['fees'] = fees;
+    provider['visitFee'] = fee;
     provider['serviceRadiusKm'] = _serviceRadius;
     ref.invalidate(mockProviderByIdProvider(user.id));
     AppSnackbar.show(context, 'Pricing updated', type: SnackbarType.success);
@@ -73,13 +62,8 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authProvider).user;
-    final userId = user?.id ?? '';
-    final providerData = ref.watch(mockProviderByIdProvider(userId));
-    final services = providerData?['services'] as List<dynamic>? ?? [];
-
     return Scaffold(
-      appBar: AppBar(title: const Text('Service Pricing')),
+      appBar: AppBar(title: const Text('Pricing & Radius')),
       body: ListView(
         padding: const EdgeInsets.all(AppConstants.spacingLg),
         children: [
@@ -96,7 +80,7 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
                 const SizedBox(width: AppConstants.spacingSm),
                 const Expanded(
                   child: Text(
-                    'Visit fees are shown to customers during discovery',
+                    'One visit fee for all services. Work charges are set per job.',
                     style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                   ),
                 ),
@@ -104,28 +88,17 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
             ),
           ),
           const SizedBox(height: AppConstants.spacingXl),
-          ...services.map((s) {
-            final key = s as String;
-            final label = AppConstants.serviceCategoryLabels[key] ?? key;
-            final controller = _feeControllers[key];
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppConstants.spacingLg),
-              child: AppTextField(
-                label: '$label Visit Fee (Rs.)',
-                hint: 'Enter fee amount',
-                keyboardType: TextInputType.number,
-                controller: controller,
-              ),
-            );
-          }),
-          if (services.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(bottom: AppConstants.spacingLg),
-              child: Text(
-                'No services selected. Go to Profile to add services.',
-                style: TextStyle(color: AppColors.textMuted),
-              ),
-            ),
+          const Text(
+            'Visit Fee (Rs.)',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          ),
+          const SizedBox(height: AppConstants.spacingMd),
+          AppTextField(
+            label: 'Visit Fee',
+            hint: 'Enter fee amount',
+            keyboardType: TextInputType.number,
+            controller: _visitFeeController,
+          ),
           const SizedBox(height: AppConstants.spacingXl),
           const Text(
             'Service Radius',
@@ -134,7 +107,7 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
           const SizedBox(height: AppConstants.spacingMd),
           Row(
             children: [
-              const Text('${5} km', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              const Text('5 km', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
               Expanded(
                 child: Slider(
                   value: _serviceRadius.toDouble(),
@@ -146,7 +119,7 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
                   onChanged: (v) => setState(() => _serviceRadius = v.round()),
                 ),
               ),
-              const Text('${20} km', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              const Text('20 km', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
             ],
           ),
           Center(

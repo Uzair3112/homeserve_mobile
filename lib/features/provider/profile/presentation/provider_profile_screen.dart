@@ -162,8 +162,8 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
             const SizedBox(height: AppConstants.spacingMd),
             _buildMenuItem(
               icon: LucideIcons.clock,
-              title: 'Availability & Pricing',
-              subtitle: 'Set your working hours and service fees',
+              title: 'Availability',
+              subtitle: 'Set your working hours',
               onTap: () {
                 context.go('/provider/availability');
               },

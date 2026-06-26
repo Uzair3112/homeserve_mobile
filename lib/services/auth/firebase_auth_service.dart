@@ -48,16 +48,36 @@ class FirebaseAuthService implements AuthService {
       final firebaseUser = credential.user!;
       await firebaseUser.updateDisplayName(name);
 
-      final roleStr = role == UserRole.provider ? 'provider' : 'customer';
-
-      await _firestore.collection('users').doc(firebaseUser.uid).set({
-        'name': name,
-        'email': email.trim(),
-        'phone': phone,
-        'photoUrl': null,
-        'role': roleStr,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
+      if (role == UserRole.provider) {
+        await _firestore.collection('providers').doc(firebaseUser.uid).set({
+          'displayName': name,
+          'email': email.trim(),
+          'phone': phone,
+          'photoUrl': null,
+          'bio': null,
+          'services': [],
+          'visitFee': 0,
+          'workingHours': {},
+          'serviceRadiusKm': 10,
+          'location': null,
+          'geohash': null,
+          'status': 'pending_verification',
+          'isOnline': false,
+          'ratingAvg': 0.0,
+          'ratingCount': 0,
+          'verificationDocs': [],
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      } else {
+        await _firestore.collection('users').doc(firebaseUser.uid).set({
+          'name': name,
+          'email': email.trim(),
+          'phone': phone,
+          'photoUrl': null,
+          'role': 'customer',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }
 
       final user = AuthUser(
         id: firebaseUser.uid,
@@ -115,22 +135,42 @@ class FirebaseAuthService implements AuthService {
   }
 
   Future<AuthUser> _buildAuthUser(User firebaseUser) async {
-    final doc = await _firestore.collection('users').doc(firebaseUser.uid).get();
-    final data = doc.data();
+    final userDoc = await _firestore.collection('users').doc(firebaseUser.uid).get();
+    if (userDoc.exists) {
+      final data = userDoc.data()!;
+      return AuthUser(
+        id: firebaseUser.uid,
+        name: data['name'] as String? ?? firebaseUser.displayName ?? '',
+        email: firebaseUser.email ?? '',
+        phone: data['phone'] as String? ?? firebaseUser.phoneNumber ?? '',
+        photoUrl: data['photoUrl'] as String? ?? firebaseUser.photoURL,
+        role: UserRole.customer,
+        createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      );
+    }
 
-    UserRole role = UserRole.customer;
-    if (data != null && data['role'] == 'provider') {
-      role = UserRole.provider;
+    final provDoc = await _firestore.collection('providers').doc(firebaseUser.uid).get();
+    if (provDoc.exists) {
+      final data = provDoc.data()!;
+      return AuthUser(
+        id: firebaseUser.uid,
+        name: data['displayName'] as String? ?? firebaseUser.displayName ?? '',
+        email: data['email'] as String? ?? firebaseUser.email ?? '',
+        phone: data['phone'] as String? ?? firebaseUser.phoneNumber ?? '',
+        photoUrl: data['photoUrl'] as String? ?? firebaseUser.photoURL,
+        role: UserRole.provider,
+        createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      );
     }
 
     return AuthUser(
       id: firebaseUser.uid,
-      name: data?['name'] as String? ?? firebaseUser.displayName ?? '',
+      name: firebaseUser.displayName ?? '',
       email: firebaseUser.email ?? '',
-      phone: data?['phone'] as String? ?? firebaseUser.phoneNumber ?? '',
-      photoUrl: data?['photoUrl'] as String? ?? firebaseUser.photoURL,
-      role: role,
-      createdAt: (data?['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      phone: firebaseUser.phoneNumber ?? '',
+      photoUrl: firebaseUser.photoURL,
+      role: UserRole.customer,
+      createdAt: DateTime.now(),
     );
   }
 

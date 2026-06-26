@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../services/auth/firebase_auth_service.dart';
 import '../domain/auth_user.dart';
@@ -62,7 +63,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
     await Future.delayed(const Duration(milliseconds: 800));
     final userData = MockData.users.where((u) => u['email'] == email).firstOrNull;
-    if (userData == null) {
+    if (userData == null || userData['password'] != password) {
       state = AuthState(error: 'Invalid email or password');
       return;
     }
@@ -96,6 +97,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       'id': MockData.nextId,
       'name': name,
       'email': email,
+      'password': password,
       'phone': phone,
       'photoUrl': null,
       'role': role == UserRole.provider ? 'provider' : 'customer',
@@ -112,7 +114,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         'email': email,
         'bio': null,
         'services': [],
-        'fees': {},
+        'visitFee': 0,
         'workingHours': {
           'mon': {'open': '09:00', 'close': '18:00', 'isOff': false},
           'tue': {'open': '09:00', 'close': '18:00', 'isOff': false},
@@ -183,6 +185,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 }
 
 final firebaseAuthServiceProvider = Provider<FirebaseAuthService?>((ref) {
+  if (Firebase.apps.isEmpty) return null;
   try {
     return FirebaseAuthService();
   } catch (e) {

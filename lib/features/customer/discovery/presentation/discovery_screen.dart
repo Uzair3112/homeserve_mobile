@@ -48,7 +48,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
         case SortOption.topRated:
           return (b['ratingAvg'] as num).compareTo(a['ratingAvg'] as num);
         case SortOption.lowestFee:
-          return _minFee(a).compareTo(_minFee(b));
+          return (a['visitFee'] as num).compareTo(b['visitFee'] as num);
       }
     });
 
@@ -180,7 +180,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
             rating: (p['ratingAvg'] as num).toDouble(),
             reviewCount: p['ratingCount'] as int,
             service: AppConstants.serviceCategoryLabels[primaryService] ?? primaryService,
-            visitFee: _minFee(p).toDouble(),
+            visitFee: (p['visitFee'] as num).toDouble(),
             distance: (p['serviceRadiusKm'] as num).toDouble(),
             isOnline: p['isOnline'] as bool,
             verified: p['status'] == 'verified',
@@ -228,11 +228,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
     );
   }
 
-  num _minFee(Map<String, dynamic> provider) {
-    final fees = provider['fees'] as Map<String, dynamic>?;
-    if (fees == null || fees.isEmpty) return 0;
-    return fees.values.map((e) => (e as num).toDouble()).reduce((a, b) => a < b ? a : b);
-  }
+
 }
 
 const String _mapDarkStyle = '''

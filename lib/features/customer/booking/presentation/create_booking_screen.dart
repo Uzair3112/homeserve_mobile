@@ -97,8 +97,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
     if (user == null) return;
 
     final providerName = _providerData?['displayName'] ?? 'Unknown';
-    final fees = _providerData?['fees'] as Map<String, dynamic>?;
-    final visitFee = fees?[_selectedService] ?? 0.0;
+    final visitFee = (_providerData?['visitFee'] as num?)?.toDouble() ?? 0.0;
 
     final now = DateTime.now();
     final scheduledAt = DateTime(
@@ -108,6 +107,8 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
       _selectedSlot == _slots[0] ? 10 : _selectedSlot == _slots[1] ? 14 : 18,
     );
 
+    final providerPhone = _providerData?['phone'] as String? ?? '';
+
     MockData.bookings.add({
       'id': MockData.nextId,
       'customerId': user.id,
@@ -115,6 +116,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
       'customerName': user.name,
       'providerName': providerName,
       'providerPhoto': _providerData?['photoUrl'],
+      'providerPhone': providerPhone,
       'service': _selectedService,
       'status': 'requested',
       'scheduledAt': scheduledAt,
@@ -137,6 +139,16 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
       'createdAt': now,
     });
 
+    MockData.notifications.add({
+      'id': MockData.nextId,
+      'type': 'booking',
+      'title': 'New Booking Request',
+      'body': '$providerName needs ${AppConstants.serviceCategoryLabels[_selectedService] ?? _selectedService} service',
+      'data': {'bookingId': MockData.bookings.last['id']},
+      'read': false,
+      'createdAt': now,
+    });
+
     AppSnackbar.show(context, 'Booking request submitted!', type: SnackbarType.success);
 
     final newBookingId = MockData.bookings.last['id'];
@@ -146,7 +158,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
   @override
   Widget build(BuildContext context) {
     final services = (_providerData?['services'] as List<dynamic>?)?.cast<String>() ?? AppConstants.serviceCategories;
-    final fees = _providerData?['fees'] as Map<String, dynamic>?;
+    final visitFee = (_providerData?['visitFee'] as num?)?.toDouble() ?? 0;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Create Booking')),
@@ -358,9 +370,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
               children: [
                 _summaryRow('Service', _selectedService != null ? (AppConstants.serviceCategoryLabels[_selectedService] ?? _selectedService!) : 'Not selected'),
                 const Divider(color: AppColors.border, height: AppConstants.spacingXl),
-                _summaryRow('Visit Fee', _selectedService != null && fees?[_selectedService] != null
-                    ? 'Rs. ${(fees![_selectedService] as num).toStringAsFixed(0)}'
-                    : 'N/A'),
+                _summaryRow('Visit Fee', visitFee > 0 ? 'Rs. ${visitFee.toStringAsFixed(0)}' : 'N/A'),
                 const Divider(color: AppColors.border, height: AppConstants.spacingXl),
                 _summaryRow('Work Fee', 'TBD on completion'),
                 const Divider(color: AppColors.border, height: AppConstants.spacingXl),
@@ -369,9 +379,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
                   children: [
                     const Text('Total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                     Text(
-                      _selectedService != null && fees?[_selectedService] != null
-                          ? 'Rs. ${(fees![_selectedService] as num).toStringAsFixed(0)}'
-                          : 'N/A',
+                      visitFee > 0 ? 'Rs. ${visitFee.toStringAsFixed(0)}' : 'N/A',
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
                     ),
                   ],

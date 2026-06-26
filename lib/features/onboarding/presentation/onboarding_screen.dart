@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/app_button.dart';
@@ -60,7 +61,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: () => context.go('/auth/login'),
+                    onPressed: () async {
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.setBool('onboarding_completed', true);
+                      if (context.mounted) context.go('/auth/login');
+                    },
                     child: const Text(
                       'Skip',
                       style: TextStyle(
@@ -86,7 +91,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingXl),
               child: AppButton(
                 label: 'Get Started',
-                onPressed: () => context.go('/auth/login'),
+                onPressed: () async {
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setBool('onboarding_completed', true);
+                  if (context.mounted) context.go('/auth/login');
+                },
               ),
             ),
             SizedBox(height: AppConstants.spacingXxl),

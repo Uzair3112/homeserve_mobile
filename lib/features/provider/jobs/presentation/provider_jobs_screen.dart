@@ -11,6 +11,7 @@ import '../../../../core/widgets/booking_status_timeline.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../auth/providers/mock_data.dart';
 
 class ProviderJobsScreen extends ConsumerStatefulWidget {
   const ProviderJobsScreen({super.key});
@@ -192,7 +193,17 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                               'at': DateTime.now(),
                               'by': 'provider',
                             });
+                            MockData.notifications.add({
+                              'id': MockData.nextId,
+                              'type': 'status',
+                              'title': 'Job Started',
+                              'body': '${booking['providerName']} has started the ${AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service']} work at your location',
+                              'data': {'bookingId': booking['id']},
+                              'read': false,
+                              'createdAt': DateTime.now(),
+                            });
                             ref.invalidate(mockBookingsProvider);
+                            ref.invalidate(mockNotificationsProvider);
                             AppSnackbar.show(context, 'Job started', type: SnackbarType.success);
                             Navigator.pop(context);
                           },
@@ -209,7 +220,17 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                               'at': DateTime.now(),
                               'by': 'provider',
                             });
+                            MockData.notifications.add({
+                              'id': MockData.nextId,
+                              'type': 'status',
+                              'title': 'Job Completed',
+                              'body': '${booking['providerName']} has completed the ${AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service']} work. Please review and rate.',
+                              'data': {'bookingId': booking['id']},
+                              'read': false,
+                              'createdAt': DateTime.now(),
+                            });
                             ref.invalidate(mockBookingsProvider);
+                            ref.invalidate(mockNotificationsProvider);
                             AppSnackbar.show(context, 'Job marked as completed', type: SnackbarType.success);
                             Navigator.pop(context);
                           },

@@ -10,6 +10,7 @@ import '../../../../core/widgets/star_rating.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../auth/providers/mock_data.dart';
 
 class ProviderDashboardScreen extends ConsumerStatefulWidget {
   const ProviderDashboardScreen({super.key});
@@ -37,7 +38,17 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
       'at': DateTime.now(),
       'by': 'provider',
     });
+    MockData.notifications.add({
+      'id': MockData.nextId,
+      'type': 'booking',
+      'title': 'Booking Confirmed',
+      'body': '${booking['providerName']} has accepted your ${AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service']} booking',
+      'data': {'bookingId': booking['id']},
+      'read': false,
+      'createdAt': DateTime.now(),
+    });
     ref.invalidate(mockBookingsProvider);
+    ref.invalidate(mockNotificationsProvider);
     AppSnackbar.show(context, 'Booking accepted', type: SnackbarType.success);
   }
 
@@ -48,7 +59,17 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
       'at': DateTime.now(),
       'by': 'provider',
     });
+    MockData.notifications.add({
+      'id': MockData.nextId,
+      'type': 'alert',
+      'title': 'Booking Rejected',
+      'body': '${booking['providerName']} has rejected your ${AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service']} booking',
+      'data': {'bookingId': booking['id']},
+      'read': false,
+      'createdAt': DateTime.now(),
+    });
     ref.invalidate(mockBookingsProvider);
+    ref.invalidate(mockNotificationsProvider);
     AppSnackbar.show(context, 'Booking rejected', type: SnackbarType.warning);
   }
 

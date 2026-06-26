@@ -278,7 +278,7 @@ class FirebaseDataService implements DataService {
       'email': profile.email,
       'bio': profile.bio,
       'services': profile.services,
-      'fees': profile.fees,
+      'visitFee': profile.visitFee,
       'workingHours': profile.workingHours.map((k, v) => MapEntry(k, {
         'open': v.open,
         'close': v.close,
@@ -313,9 +313,6 @@ class FirebaseDataService implements DataService {
       );
     });
 
-    final feesRaw = data['fees'] as Map<String, dynamic>? ?? {};
-    final fees = feesRaw.map((k, v) => MapEntry(k, (v as num).toDouble()));
-
     final loc = data['location'] as Map<String, dynamic>?;
 
     return ProviderProfile(
@@ -326,7 +323,7 @@ class FirebaseDataService implements DataService {
       email: data['email'] as String? ?? '',
       bio: data['bio'] as String?,
       services: List<String>.from(data['services'] as List? ?? []),
-      fees: fees,
+      visitFee: (data['visitFee'] as num?)?.toDouble() ?? 0,
       workingHours: workingHours,
       serviceRadiusKm: data['serviceRadiusKm'] as int? ?? 10,
       location: loc != null

@@ -35,7 +35,7 @@ class ProviderProfile extends Equatable {
   final String email;
   final String? bio;
   final List<String> services;
-  final Map<String, double> fees;
+  final double visitFee;
   final Map<String, WorkingHours> workingHours;
   final int serviceRadiusKm;
   final ProviderLocation? location;
@@ -57,7 +57,7 @@ class ProviderProfile extends Equatable {
     required this.email,
     this.bio,
     required this.services,
-    required this.fees,
+    this.visitFee = 0,
     required this.workingHours,
     required this.serviceRadiusKm,
     this.location,
@@ -80,7 +80,7 @@ class ProviderProfile extends Equatable {
     String? email,
     String? bio,
     List<String>? services,
-    Map<String, double>? fees,
+    double? visitFee,
     Map<String, WorkingHours>? workingHours,
     int? serviceRadiusKm,
     ProviderLocation? location,
@@ -102,7 +102,7 @@ class ProviderProfile extends Equatable {
       email: email ?? this.email,
       bio: bio ?? this.bio,
       services: services ?? this.services,
-      fees: fees ?? this.fees,
+      visitFee: visitFee ?? this.visitFee,
       workingHours: workingHours ?? this.workingHours,
       serviceRadiusKm: serviceRadiusKm ?? this.serviceRadiusKm,
       location: location ?? this.location,
@@ -127,7 +127,7 @@ class ProviderProfile extends Equatable {
         email,
         bio,
         services,
-        fees,
+        visitFee,
         workingHours,
         serviceRadiusKm,
         location,

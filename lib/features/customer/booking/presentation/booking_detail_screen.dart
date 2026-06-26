@@ -164,7 +164,7 @@ class BookingDetailScreen extends ConsumerWidget {
                 if (showContact) ...[
                   const SizedBox(height: 2),
                   Text(
-                    booking['phone'] ?? '',
+                    booking['providerPhone'] ?? '',
                     style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                   ),
                 ],
@@ -347,7 +347,7 @@ class BookingDetailScreen extends ConsumerWidget {
           AppButton(
             label: 'Contact Provider',
             onPressed: () {
-              AppSnackbar.show(context, 'Provider contact: ${booking['phone'] ?? 'N/A'}', type: SnackbarType.info);
+              AppSnackbar.show(context, 'Provider contact: ${booking['providerPhone'] ?? 'N/A'}', type: SnackbarType.info);
             },
             icon: LucideIcons.phone,
           ),

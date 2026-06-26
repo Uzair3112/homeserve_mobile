@@ -17,7 +17,7 @@ service cloud.firestore {
     }
 
     // Bookings: participants or admin claim can read; customer creates
-    match /bookmarks/{bookingId} {
+    match /bookings/{bookingId} {
       allow read: if request.auth != null
                   && (request.auth.uid == resource.data.customerId
                       || request.auth.uid == resource.data.providerId

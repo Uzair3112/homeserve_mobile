@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -5,10 +8,10 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-val envProps = java.util.Properties()
+val envProps = Properties()
 val envFile = rootProject.file("../.env")
 if (envFile.exists()) {
-    envFile.inputStream().use { envProps.load(it) }
+    FileInputStream(envFile).use { stream -> envProps.load(stream) }
 }
 
 android {

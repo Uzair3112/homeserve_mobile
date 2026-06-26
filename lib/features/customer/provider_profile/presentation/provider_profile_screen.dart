@@ -40,7 +40,7 @@ class ProviderProfileScreen extends ConsumerWidget {
     }
 
     final services = (provider['services'] as List<dynamic>).cast<String>();
-    final fees = provider['fees'] as Map<String, dynamic>;
+    final visitFee = (provider['visitFee'] as num?)?.toDouble() ?? 0;
     final workingHours = provider['workingHours'] as Map<String, dynamic>;
     final ratingAvg = (provider['ratingAvg'] as num).toDouble();
     final ratingCount = provider['ratingCount'] as int;
@@ -63,7 +63,7 @@ class ProviderProfileScreen extends ConsumerWidget {
                 const SizedBox(height: AppConstants.spacingXl),
                 _buildAbout(provider['bio'] as String?),
                 const SizedBox(height: AppConstants.spacingXl),
-                _buildServicesFees(services, fees),
+                _buildServicesFees(services, visitFee),
                 const SizedBox(height: AppConstants.spacingXl),
                 _buildWorkingHours(workingHours),
                 const SizedBox(height: AppConstants.spacingXl),
@@ -180,41 +180,54 @@ class ProviderProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildServicesFees(List<String> services, Map<String, dynamic> fees) {
+  Widget _buildServicesFees(List<String> services, double visitFee) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle('Services & Fees'),
+        _sectionTitle('Services'),
         const SizedBox(height: AppConstants.spacingMd),
         Container(
+          padding: const EdgeInsets.all(AppConstants.spacingLg),
           decoration: BoxDecoration(
             color: AppColors.bgSecondary,
             borderRadius: BorderRadius.circular(AppConstants.radiusMd),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(
-            children: services.map((s) {
-              final fee = fees[s];
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingLg, vertical: AppConstants.spacingMd),
-                decoration: BoxDecoration(
-                  border: services.last == s ? null : const Border(bottom: BorderSide(color: AppColors.border)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: AppConstants.spacingSm,
+                runSpacing: AppConstants.spacingSm,
+                children: services.map((s) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.accent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(AppConstants.radiusPill),
+                      border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
+                    ),
+                    child: Text(
                       AppConstants.serviceCategoryLabels[s] ?? s,
-                      style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+                      style: const TextStyle(fontSize: 12, color: AppColors.accent, fontWeight: FontWeight.w500),
                     ),
-                    Text(
-                      fee != null ? 'Rs. ${(fee as num).toStringAsFixed(0)}' : 'N/A',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.accent),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: AppConstants.spacingMd),
+              const Divider(color: AppColors.border),
+              const SizedBox(height: AppConstants.spacingMd),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Visit Fee', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                  Text(
+                    visitFee > 0 ? 'Rs. ${visitFee.toStringAsFixed(0)}' : 'N/A',
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ],

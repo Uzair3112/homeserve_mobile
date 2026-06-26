@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/utils/validators.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../services/firestore/seed_data.dart';
 import '../providers/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -153,6 +154,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: AppConstants.spacingLg),
+              TextButton.icon(
+                icon: const Icon(LucideIcons.database, size: 16),
+                label: const Text('Seed Demo Data', style: TextStyle(fontSize: 12)),
+                style: TextButton.styleFrom(foregroundColor: AppColors.textMuted),
+                onPressed: () async {
+                  final seeded = await FirestoreSeeder.seedIfEmpty();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(seeded ? 'Demo data seeded to Firebase' : 'Data already exists or Firebase unavailable'),
+                        backgroundColor: seeded ? AppColors.success : AppColors.textMuted,
+                      ),
+                    );
+                  }
+                },
               ),
             ],
           ),

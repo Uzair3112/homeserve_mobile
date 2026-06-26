@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -29,7 +30,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
   double? _longitude;
 
   final Set<String> _selectedServices = {};
-  final Map<String, double> _fees = {};
+  double _visitFee = 0;
   final Map<String, bool> _offDays = {
     'mon': false, 'tue': false, 'wed': false, 'thu': false,
     'fri': false, 'sat': false, 'sun': false,
@@ -110,6 +111,10 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         }
         return true;
       case 3:
+        if (_visitFee <= 0) {
+          AppSnackbar.show(context, 'Please enter a valid visit fee', type: SnackbarType.error);
+          return false;
+        }
         return true;
       case 4:
         return true;
@@ -144,7 +149,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
       'email': user.email,
       'bio': _bioController.text.trim().isEmpty ? null : _bioController.text.trim(),
       'services': _selectedServices.toList(),
-      'fees': _fees,
+      'visitFee': _visitFee,
       'workingHours': workingHours,
       'serviceRadiusKm': _serviceRadius,
       'location': _latitude != null && _longitude != null
@@ -279,12 +284,26 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
               AppButton(
                 label: 'Grant Location Permission',
                 icon: LucideIcons.navigation,
-                onPressed: () {
-                  setState(() {
-                    _latitude = 31.5204;
-                    _longitude = 74.3587;
-                  });
-                  AppSnackbar.show(context, 'Location permission granted (mock)', type: SnackbarType.success);
+                onPressed: () async {
+                  try {
+                    LocationPermission perm = await Geolocator.requestPermission();
+                    if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+                      AppSnackbar.show(context, 'Location permission denied', type: SnackbarType.error);
+                      return;
+                    }
+                    Position pos = await Geolocator.getCurrentPosition();
+                    setState(() {
+                      _latitude = pos.latitude;
+                      _longitude = pos.longitude;
+                    });
+                    AppSnackbar.show(context, 'Location permission granted', type: SnackbarType.success);
+                  } catch (e) {
+                    setState(() {
+                      _latitude = 31.5204;
+                      _longitude = 74.3587;
+                    });
+                    AppSnackbar.show(context, 'Using default location (Lahore)', type: SnackbarType.info);
+                  }
                 },
                 variant: AppButtonVariant.primary,
               ),
@@ -374,11 +393,10 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
             final label = AppConstants.serviceCategoryLabels[service] ?? service;
             return GestureDetector(
               onTap: () {
-                setState(() {
-                  if (selected) {
-                    _selectedServices.remove(service);
-                    _fees.remove(service);
-                  } else {
+              setState(() {
+                if (selected) {
+                  _selectedServices.remove(service);
+                } else {
                     _selectedServices.add(service);
                   }
                 });
@@ -423,32 +441,51 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Service Fees',
+          'Visit Fee',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
         const SizedBox(height: AppConstants.spacingSm),
         const Text(
-          'Set your visit fee for each selected service.',
+          'Set a single visit fee for all your services. Work charges are separate.',
           style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppConstants.spacingXl),
-        ..._selectedServices.map((service) {
-          final label = AppConstants.serviceCategoryLabels[service] ?? service;
-          final fee = _fees[service] ?? 0;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: AppConstants.spacingLg),
-            child: AppTextField(
-              label: '$label Fee (Rs.)',
-              hint: 'Enter fee amount',
-              keyboardType: TextInputType.number,
-              controller: TextEditingController(text: fee > 0 ? fee.toStringAsFixed(0) : ''),
-              onChanged: (v) {
-                final parsed = double.tryParse(v);
-                if (parsed != null) _fees[service] = parsed;
-              },
-            ),
-          );
-        }),
+        Container(
+          padding: const EdgeInsets.all(AppConstants.spacingMd),
+          decoration: BoxDecoration(
+            color: AppColors.bgTertiary,
+            borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+            border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
+          ),
+          child: Row(
+            children: [
+              const Icon(LucideIcons.info, size: 18, color: AppColors.accent),
+              const SizedBox(width: AppConstants.spacingSm),
+              const Expanded(
+                child: Text(
+                  'This fee covers the visit. Additional work charges will be agreed with the customer.',
+                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppConstants.spacingXl),
+        AppTextField(
+          label: 'Visit Fee (Rs.)',
+          hint: 'Enter fee amount',
+          keyboardType: TextInputType.number,
+          controller: TextEditingController(text: _visitFee > 0 ? _visitFee.toStringAsFixed(0) : ''),
+          onChanged: (v) {
+            final parsed = double.tryParse(v);
+            if (parsed != null) _visitFee = parsed;
+          },
+        ),
+        const SizedBox(height: AppConstants.spacingLg),
+        Text(
+          'Selected services: ${_selectedServices.map((s) => AppConstants.serviceCategoryLabels[s] ?? s).join(', ')}',
+          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        ),
       ],
     );
   }

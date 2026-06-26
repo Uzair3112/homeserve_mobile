@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_core/firebase_core.dart';
 import '../../features/auth/domain/auth_user.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/customer/booking/domain/booking.dart';
@@ -9,13 +10,19 @@ import '../../features/shared/notifications/domain/app_notification.dart';
 import 'data_service.dart';
 import 'mock_data_service.dart';
 import 'firebase_data_service.dart';
+import 'seed_data.dart';
 
 final dataServiceProvider = Provider<DataService>((ref) {
   try {
-    return FirebaseDataService();
-  } catch (e) {
-    return MockDataService();
-  }
+    if (Firebase.apps.isNotEmpty) {
+      return FirebaseDataService();
+    }
+  } catch (_) {}
+  return MockDataService();
+});
+
+final seedDataProvider = FutureProvider<bool>((ref) async {
+  return FirestoreSeeder.seedIfEmpty();
 });
 
 final providersListProvider = FutureProvider<List<ProviderProfile>>((ref) async {
