@@ -8,6 +8,7 @@ import 'app/app.dart';
 import 'firebase_options.dart';
 import 'services/firestore/seed_data.dart';
 
+
 Future<bool> _requestLocationPermission() async {
   try {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
