@@ -7,7 +7,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/star_rating.dart';
 import '../../../../core/widgets/empty_state.dart';
-import '../../../auth/providers/auth_provider.dart';
+import '../../../../services/firestore/data_providers.dart';
 
 class ProviderProfileScreen extends ConsumerWidget {
   final String providerId;
@@ -26,53 +26,71 @@ class ProviderProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = ref.watch(mockProviderByIdProvider(providerId));
+    final providerAsync = ref.watch(providerByIdMapProvider(providerId));
 
-    if (provider == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Provider Profile')),
-        body: const EmptyState(
-          icon: LucideIcons.userX,
-          title: 'Provider Not Found',
-          description: 'This provider does not exist.',
-        ),
-      );
-    }
-
-    final services = (provider['services'] as List<dynamic>).cast<String>();
-    final visitFee = (provider['visitFee'] as num?)?.toDouble() ?? 0;
-    final workingHours = provider['workingHours'] as Map<String, dynamic>;
-    final ratingAvg = (provider['ratingAvg'] as num).toDouble();
-    final ratingCount = provider['ratingCount'] as int;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Provider Profile'),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppConstants.spacingLg, AppConstants.spacingLg, AppConstants.spacingLg, 100,
-              ),
-              children: [
-                _buildHeader(provider),
-                const SizedBox(height: AppConstants.spacingXl),
-                _buildRatingSummary(ratingAvg, ratingCount),
-                const SizedBox(height: AppConstants.spacingXl),
-                _buildAbout(provider['bio'] as String?),
-                const SizedBox(height: AppConstants.spacingXl),
-                _buildServicesFees(services, visitFee),
-                const SizedBox(height: AppConstants.spacingXl),
-                _buildWorkingHours(workingHours),
-                const SizedBox(height: AppConstants.spacingXl),
-                _buildServiceRadius(provider['serviceRadiusKm'] as int),
-              ],
+    return providerAsync.when(
+      data: (provider) {
+        if (provider == null) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Provider Profile')),
+            body: const EmptyState(
+              icon: LucideIcons.userX,
+              title: 'Provider Not Found',
+              description: 'This provider does not exist.',
             ),
+          );
+        }
+
+        final services = (provider['services'] as List<dynamic>).cast<String>();
+        final visitFee = (provider['visitFee'] as num?)?.toDouble() ?? 0;
+        final workingHours = provider['workingHours'] as Map<String, dynamic>;
+        final ratingAvg = (provider['ratingAvg'] as num).toDouble();
+        final ratingCount = provider['ratingCount'] as int;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Provider Profile'),
           ),
-          _buildBottomBar(context, provider, services),
-        ],
+          body: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppConstants.spacingLg, AppConstants.spacingLg, AppConstants.spacingLg, 100,
+                  ),
+                  children: [
+                    _buildHeader(provider),
+                    const SizedBox(height: AppConstants.spacingXl),
+                    _buildRatingSummary(ratingAvg, ratingCount),
+                    const SizedBox(height: AppConstants.spacingXl),
+                    _buildAbout(provider['bio'] as String?),
+                    const SizedBox(height: AppConstants.spacingXl),
+                    _buildServicesFees(services, visitFee),
+                    const SizedBox(height: AppConstants.spacingXl),
+                    _buildWorkingHours(workingHours),
+                    const SizedBox(height: AppConstants.spacingXl),
+                    _buildServiceRadius(provider['serviceRadiusKm'] as int),
+                  ],
+                ),
+              ),
+              _buildBottomBar(context, provider, services),
+            ],
+          ),
+        );
+      },
+      loading: () => const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.accent),
+        ),
+      ),
+      error: (e, _) => Scaffold(
+        appBar: AppBar(title: const Text('Provider Profile')),
+        body: Center(
+          child: Text(
+            'Failed to load provider: $e',
+            style: const TextStyle(color: AppColors.error),
+          ),
+        ),
       ),
     );
   }
@@ -300,7 +318,7 @@ class ProviderProfileScreen extends ConsumerWidget {
       ),
       child: AppButton(
         label: 'Book Now',
-        onPressed: () => context.go('/customer/create-booking', extra: provider),
+        onPressed: () => context.push('/customer/create-booking', extra: provider),
         icon: LucideIcons.calendarCheck,
       ),
     );

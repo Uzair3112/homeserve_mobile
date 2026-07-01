@@ -93,7 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () => context.go('/auth/forgot-password'),
+                    onPressed: () => context.push('/auth/forgot-password'),
                   child: const Text(
                     'Forgot Password?',
                     style: TextStyle(color: AppColors.accent),
@@ -136,7 +136,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 label: 'Continue with Phone',
                 variant: AppButtonVariant.outline,
                 icon: LucideIcons.phone,
-                onPressed: () => context.go('/auth/otp'),
+                onPressed: () => context.push('/auth/otp'),
               ),
               SizedBox(height: AppConstants.spacingXl),
               Row(
@@ -147,7 +147,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                   TextButton(
-                    onPressed: () => context.go('/auth/signup'),
+                    onPressed: () => context.push('/auth/signup'),
                     child: const Text(
                       'Sign Up',
                       style: TextStyle(color: AppColors.accent),

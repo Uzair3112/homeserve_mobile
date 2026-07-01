@@ -6,6 +6,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/star_rating.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../../services/firestore/data_providers.dart';
 
 class ProviderReviewsScreen extends ConsumerWidget {
   const ProviderReviewsScreen({super.key});
@@ -14,8 +15,10 @@ class ProviderReviewsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).user;
     final userId = user?.id ?? '';
-    final providerData = ref.watch(mockProviderByIdProvider(userId));
+    final providerAsync = ref.watch(providerByIdMapProvider(userId));
     final allRatings = ref.watch(mockRatingsProvider);
+
+    final providerData = providerAsync.valueOrNull;
 
     final myRatings = allRatings.where((r) => r['providerId'] == userId).toList()
       ..sort((a, b) => (b['createdAt'] as DateTime).compareTo(a['createdAt'] as DateTime));

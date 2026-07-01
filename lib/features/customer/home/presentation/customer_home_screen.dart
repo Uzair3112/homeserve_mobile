@@ -90,7 +90,7 @@ class CustomerHomeScreen extends ConsumerWidget {
               visitFee: (b['visitFee'] as num).toDouble(),
               workFee: b['workFee'] != null ? (b['workFee'] as num).toDouble() : null,
               totalFee: b['totalFee'] != null ? (b['totalFee'] as num).toDouble() : null,
-              onTap: () => context.go('/customer/booking/${b['id']}'),
+              onTap: () => context.push('/customer/booking/${b['id']}'),
             ),
           )),
         ],
@@ -121,7 +121,7 @@ class CustomerHomeScreen extends ConsumerWidget {
         final label = AppConstants.serviceCategoryLabels[cat] ?? cat;
         final icon = _serviceIcons[cat] ?? LucideIcons.helpCircle;
         return GestureDetector(
-          onTap: () => context.go('/customer/discovery'),
+          onTap: () => context.push('/customer/discovery'),
           child: Container(
             decoration: BoxDecoration(
               color: AppColors.bgSecondary,
@@ -151,7 +151,7 @@ class CustomerHomeScreen extends ConsumerWidget {
 
   Widget _buildActiveBookingBanner(BuildContext context, Map<String, dynamic> booking) {
     return GestureDetector(
-      onTap: () => context.go('/customer/booking/${booking['id']}'),
+      onTap: () => context.push('/customer/booking/${booking['id']}'),
       child: Container(
         padding: const EdgeInsets.all(AppConstants.spacingLg),
         decoration: BoxDecoration(

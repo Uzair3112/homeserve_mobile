@@ -11,6 +11,7 @@ import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../auth/providers/mock_data.dart';
+import '../../../../services/firestore/data_providers.dart';
 
 class ProviderDashboardScreen extends ConsumerStatefulWidget {
   const ProviderDashboardScreen({super.key});
@@ -77,9 +78,11 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).user;
     final userId = user?.id ?? '';
-    final providerData = ref.watch(mockProviderByIdProvider(userId));
+    final providerAsync = ref.watch(providerByIdMapProvider(userId));
     final allBookings = ref.watch(mockBookingsProvider);
     final allRatings = ref.watch(mockRatingsProvider);
+
+    final providerData = providerAsync.valueOrNull;
 
     final providerName = providerData?['displayName'] as String? ?? user?.name ?? '';
     final ratingAvg = (providerData?['ratingAvg'] as num?)?.toDouble() ?? 0;
@@ -121,7 +124,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
           const SizedBox(width: AppConstants.spacingSm),
           IconButton(
             icon: const Icon(LucideIcons.bell),
-            onPressed: () => context.go('/notifications'),
+            onPressed: () => context.push('/notifications'),
           ),
         ],
       ),

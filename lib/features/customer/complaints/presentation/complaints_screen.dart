@@ -28,7 +28,7 @@ class ComplaintsScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(LucideIcons.plus),
-            onPressed: () => context.go('/customer/new-complaint'),
+            onPressed: () => context.push('/customer/new-complaint'),
           ),
         ],
       ),
@@ -104,7 +104,7 @@ class ComplaintsScreen extends ConsumerWidget {
             ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.accent,
-        onPressed: () => context.go('/customer/new-complaint'),
+        onPressed: () => context.push('/customer/new-complaint'),
         child: const Icon(LucideIcons.plus, color: AppColors.bgPrimary),
       ),
     );

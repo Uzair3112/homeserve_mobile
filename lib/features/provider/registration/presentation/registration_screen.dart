@@ -8,8 +8,9 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../services/firestore/data_providers.dart';
 import '../../../auth/providers/auth_provider.dart';
-import '../../../auth/providers/mock_data.dart';
+import '../../registration/domain/provider_profile.dart';
 
 class RegistrationScreen extends ConsumerStatefulWidget {
   const RegistrationScreen({super.key});
@@ -127,7 +128,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     }
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final user = ref.read(authProvider).user;
     if (user == null) return;
 
@@ -140,43 +141,57 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
       };
     }
 
-    final existingProviderIndex = MockData.providers.indexWhere((p) => p['id'] == user.id);
-    final providerData = {
-      'id': user.id,
-      'displayName': _nameController.text.trim(),
-      'photoUrl': null,
-      'phone': _phoneController.text.trim(),
-      'email': user.email,
-      'bio': _bioController.text.trim().isEmpty ? null : _bioController.text.trim(),
-      'services': _selectedServices.toList(),
-      'visitFee': _visitFee,
-      'workingHours': workingHours,
-      'serviceRadiusKm': _serviceRadius,
-      'location': _latitude != null && _longitude != null
-          ? {'lat': _latitude, 'lng': _longitude}
-          : null,
-      'geohash': null,
-      'status': 'pending_verification',
-      'isOnline': false,
-      'ratingAvg': 0.0,
-      'ratingCount': 0,
-      'cancelWindow': [],
-      'blockedUntil': null,
-      'verificationDocs': _verificationDocs,
-      'createdAt': DateTime.now(),
-    };
-
-    if (existingProviderIndex >= 0) {
-      MockData.providers[existingProviderIndex] = providerData;
-    } else {
-      MockData.providers.add(providerData);
+    final whObjects = <String, WorkingHours>{};
+    for (final day in _dayKeys) {
+      whObjects[day] = WorkingHours(
+        open: _openTimeControllers[day]?.text ?? '09:00',
+        close: _closeTimeControllers[day]?.text ?? '18:00',
+        isOff: _offDays[day] ?? false,
+      );
     }
 
-    ref.invalidate(mockProvidersListProvider);
-    ref.invalidate(mockProviderByIdProvider(user.id));
+    try {
+      final dataService = ref.read(dataServiceProvider);
 
-    AppSnackbar.show(context, 'Application submitted!', type: SnackbarType.success);
-    context.go('/provider/pending');
+      final existingProfile = await dataService.getProviderById(user.id);
+      if (existingProfile != null) {
+        await dataService.updateProviderProfile(user.id, {
+          'displayName': _nameController.text.trim(),
+          'phone': _phoneController.text.trim(),
+          'bio': _bioController.text.trim().isEmpty ? null : _bioController.text.trim(),
+          'services': _selectedServices.toList(),
+          'visitFee': _visitFee,
+          'workingHours': workingHours,
+          'serviceRadiusKm': _serviceRadius,
+          'location': _latitude != null && _longitude != null
+              ? {'lat': _latitude, 'lng': _longitude}
+              : null,
+        });
+      } else {
+        await dataService.createProviderProfile(ProviderProfile(
+          id: user.id,
+          displayName: _nameController.text.trim(),
+          phone: _phoneController.text.trim(),
+          email: user.email,
+          bio: _bioController.text.trim().isEmpty ? null : _bioController.text.trim(),
+          services: _selectedServices.toList(),
+          visitFee: _visitFee,
+          workingHours: whObjects,
+          serviceRadiusKm: _serviceRadius,
+          location: _latitude != null && _longitude != null
+              ? ProviderLocation(lat: _latitude!, lng: _longitude!)
+              : null,
+          status: ProviderStatus.pendingVerification,
+          createdAt: DateTime.now(),
+        ));
+      }
+
+      ref.invalidate(providerByIdProvider(user.id));
+      AppSnackbar.show(context, 'Application submitted!', type: SnackbarType.success);
+      if (mounted) context.go('/provider/pending');
+    } catch (e) {
+      AppSnackbar.show(context, 'Failed to submit: $e', type: SnackbarType.error);
+    }
   }
 
   @override

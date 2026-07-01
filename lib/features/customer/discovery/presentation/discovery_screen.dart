@@ -7,7 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/provider_card.dart';
 import '../../../../core/widgets/empty_state.dart';
-import '../../../auth/providers/auth_provider.dart';
+import '../../../../services/firestore/data_providers.dart';
 
 enum SortOption { nearest, topRated, lowestFee }
 
@@ -33,50 +33,67 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final providers = ref.watch(mockProvidersListProvider);
+    final providersAsync = ref.watch(allProvidersMapProvider);
 
-    var filtered = providers.where((p) {
-      if (_selectedService == null) return true;
-      final services = (p['services'] as List<dynamic>).cast<String>();
-      return services.contains(_selectedService);
-    }).toList();
+    return providersAsync.when(
+      data: (providers) {
+        var filtered = providers.where((p) {
+          if (_selectedService == null) return true;
+          final services = (p['services'] as List<dynamic>).cast<String>();
+          return services.contains(_selectedService);
+        }).toList();
 
-    filtered.sort((a, b) {
-      switch (_sort) {
-        case SortOption.nearest:
-          return (a['serviceRadiusKm'] as num).compareTo(b['serviceRadiusKm'] as num);
-        case SortOption.topRated:
-          return (b['ratingAvg'] as num).compareTo(a['ratingAvg'] as num);
-        case SortOption.lowestFee:
-          return (a['visitFee'] as num).compareTo(b['visitFee'] as num);
-      }
-    });
+        filtered.sort((a, b) {
+          switch (_sort) {
+            case SortOption.nearest:
+              return (a['serviceRadiusKm'] as num).compareTo(b['serviceRadiusKm'] as num);
+            case SortOption.topRated:
+              return (b['ratingAvg'] as num).compareTo(a['ratingAvg'] as num);
+            case SortOption.lowestFee:
+              return (a['visitFee'] as num).compareTo(b['visitFee'] as num);
+          }
+        });
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Find Providers'),
-        actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.slidersHorizontal),
-            onPressed: () {},
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Find Providers'),
+            actions: [
+              IconButton(
+                icon: const Icon(LucideIcons.slidersHorizontal),
+                onPressed: () {},
+              ),
+            ],
           ),
-        ],
+          body: Column(
+            children: [
+              _buildServiceChips(),
+              _buildToolbar(),
+              const Divider(color: AppColors.border, height: 1),
+              Expanded(
+                child: filtered.isEmpty
+                    ? const EmptyState(
+                        icon: LucideIcons.searchX,
+                        title: 'No Providers Found',
+                        description: 'Try selecting a different service.',
+                      )
+                    : _isListView ? _buildListView(filtered) : _buildMapView(filtered),
+              ),
+            ],
+          ),
+        );
+      },
+      loading: () => const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.accent),
+        ),
       ),
-      body: Column(
-        children: [
-          _buildServiceChips(),
-          _buildToolbar(),
-          const Divider(color: AppColors.border, height: 1),
-          Expanded(
-            child: filtered.isEmpty
-                ? const EmptyState(
-                    icon: LucideIcons.searchX,
-                    title: 'No Providers Found',
-                    description: 'Try selecting a different service.',
-                  )
-                : _isListView ? _buildListView(filtered) : _buildMapView(filtered),
+      error: (e, _) => Scaffold(
+        body: Center(
+          child: Text(
+            'Failed to load providers: $e',
+            style: const TextStyle(color: AppColors.error),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -184,8 +201,8 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
             distance: (p['serviceRadiusKm'] as num).toDouble(),
             isOnline: p['isOnline'] as bool,
             verified: p['status'] == 'verified',
-            onView: () => context.go('/customer/provider-profile/${p['id']}'),
-            onBook: () => context.go('/customer/create-booking', extra: p),
+            onView: () => context.push('/customer/provider-profile/${p['id']}'),
+            onBook: () => context.push('/customer/create-booking', extra: p),
           ),
         );
       },
@@ -208,7 +225,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
           title: p['displayName'] as String? ?? '',
           snippet: services.isNotEmpty ? services.first : '',
         ),
-        onTap: () => context.go('/customer/provider-profile/${p['id']}'),
+        onTap: () => context.push('/customer/provider-profile/${p['id']}'),
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange),
       );
     }).whereType<Marker>().toSet();

@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_constants.dart';
-import '../../auth/providers/auth_provider.dart';
 import '../../auth/domain/auth_user.dart';
+import '../../auth/providers/auth_provider.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -34,15 +34,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final updated = ref.read(authProvider);
 
     if (updated.isAuthenticated) {
-      final role = updated.user!.role;
-      if (role == UserRole.provider) {
-        context.go('/provider/dashboard');
-      } else {
-        context.go('/customer/home');
-      }
-    } else {
-      final prefs = await SharedPreferences.getInstance();
-      final onboardingDone = prefs.getBool('onboarding_completed') ?? false;
+      return;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final onboardingDone = prefs.getBool('onboarding_completed') ?? false;
+    if (mounted) {
       context.go(onboardingDone ? '/auth/login' : '/onboarding');
     }
   }

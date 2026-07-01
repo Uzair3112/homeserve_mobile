@@ -8,7 +8,9 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../services/firestore/data_providers.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../registration/domain/provider_profile.dart';
 
 class ProviderProfileSettingsScreen extends ConsumerStatefulWidget {
   const ProviderProfileSettingsScreen({super.key});
@@ -21,6 +23,9 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
   late TextEditingController _nameController;
   late TextEditingController _phoneController;
   late TextEditingController _bioController;
+  int _serviceRadius = 10;
+  Set<String> _selectedServices = {};
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -38,189 +43,322 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
     super.dispose();
   }
 
-  void _loadProviderData(Map<String, dynamic>? provider) {
-    if (provider == null) return;
-    _nameController.text = provider['displayName'] as String? ?? '';
-    _phoneController.text = provider['phone'] as String? ?? '';
-    _bioController.text = provider['bio'] as String? ?? '';
+  void _loadFromProfile(ProviderProfile profile) {
+    if (_nameController.text.isNotEmpty) return;
+    _nameController.text = profile.displayName;
+    _phoneController.text = profile.phone;
+    _bioController.text = profile.bio ?? '';
+    _serviceRadius = profile.serviceRadiusKm;
+    _selectedServices = profile.services.toSet();
+  }
+
+  Future<void> _save() async {
+    final user = ref.read(authProvider).user;
+    if (user == null) return;
+
+    setState(() => _isSaving = true);
+
+    final updates = <String, dynamic>{
+      'displayName': _nameController.text.trim(),
+      'phone': _phoneController.text.trim(),
+      'bio': _bioController.text.trim().isEmpty ? null : _bioController.text.trim(),
+      'services': _selectedServices.toList(),
+      'serviceRadiusKm': _serviceRadius,
+    };
+
+    try {
+      final dataService = ref.read(dataServiceProvider);
+      await dataService.updateProviderProfile(user.id, updates);
+      ref.invalidate(providerByIdProvider(user.id));
+      if (mounted) {
+        AppSnackbar.show(context, 'Profile saved', type: SnackbarType.success);
+      }
+    } catch (e) {
+      if (mounted) {
+        AppSnackbar.show(context, 'Failed to save: $e', type: SnackbarType.error);
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _showServicePicker() async {
+    final result = await showDialog<Set<String>>(
+      context: context,
+      builder: (ctx) {
+        Set<String> temp = Set.from(_selectedServices);
+        return AlertDialog(
+          backgroundColor: AppColors.bgSecondary,
+          title: const Text('Select Services', style: TextStyle(color: AppColors.textPrimary)),
+          content: SingleChildScrollView(
+            child: Wrap(
+              spacing: AppConstants.spacingSm,
+              runSpacing: AppConstants.spacingSm,
+              children: AppConstants.serviceCategories.map((service) {
+                final selected = temp.contains(service);
+                final label = AppConstants.serviceCategoryLabels[service] ?? service;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      if (selected) {
+                        temp.remove(service);
+                      } else {
+                        temp.add(service);
+                      }
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingLg, vertical: AppConstants.spacingMd),
+                    decoration: BoxDecoration(
+                      color: selected ? AppColors.accent.withValues(alpha: 0.15) : AppColors.bgTertiary,
+                      borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                      border: Border.all(color: selected ? AppColors.accent : AppColors.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          selected ? LucideIcons.checkCircle : LucideIcons.circle,
+                          size: 18,
+                          color: selected ? AppColors.accent : AppColors.textMuted,
+                        ),
+                        const SizedBox(width: AppConstants.spacingSm),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            color: selected ? AppColors.accent : AppColors.textSecondary,
+                            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, null),
+              child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
+            ),
+            AppButton(
+              label: 'Done',
+              onPressed: () => Navigator.pop(ctx, temp),
+              variant: AppButtonVariant.primary,
+            ),
+          ],
+        );
+      },
+    );
+
+    if (result != null) {
+      setState(() => _selectedServices = result);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).user;
     final userId = user?.id ?? '';
-    final providerData = ref.watch(mockProviderByIdProvider(userId));
+    final providerAsync = ref.watch(providerByIdProvider(userId));
 
-    if (providerData != null && _nameController.text.isEmpty) {
-      _loadProviderData(providerData);
-    }
-
-    final services = providerData?['services'] as List<dynamic>? ?? [];
-    final ratingAvg = (providerData?['ratingAvg'] as num?)?.toDouble() ?? 0;
-    final ratingCount = providerData?['ratingCount'] as int? ?? 0;
-    final verificationDocs = providerData?['verificationDocs'] as List<dynamic>? ?? [];
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-        actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.bell),
-            onPressed: () => context.go('/notifications'),
-          ),
-        ],
+    return providerAsync.when(
+      loading: () => Scaffold(
+        appBar: AppBar(title: const Text('Profile')),
+        body: const Center(child: CircularProgressIndicator(color: AppColors.accent)),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppConstants.spacingLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Column(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      AppSnackbar.show(context, 'Photo upload coming soon', type: SnackbarType.info);
-                    },
-                    child: Stack(
-                      children: [
-                        CircleAvatar(
-                          radius: 48,
-                          backgroundColor: AppColors.bgTertiary,
-                          child: const Icon(LucideIcons.user, size: 48, color: AppColors.textMuted),
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: AppColors.accent,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(Icons.camera_alt, size: 16, color: AppColors.bgPrimary),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppConstants.spacingSm),
-                  StatusBadge(status: providerData?['status'] as String? ?? 'pending_verification'),
-                ],
+      error: (e, _) => Scaffold(
+        appBar: AppBar(title: const Text('Profile')),
+        body: Center(child: Text('Error: $e', style: const TextStyle(color: AppColors.error))),
+      ),
+      data: (profileData) {
+        final profile = profileData;
+        if (profile != null) _loadFromProfile(profile);
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Profile'),
+            actions: [
+              IconButton(
+                icon: const Icon(LucideIcons.bell),
+                onPressed: () => context.push('/notifications'),
               ),
-            ),
-            const SizedBox(height: AppConstants.spacingXl),
-            AppTextField(
-              label: 'Display Name',
-              controller: _nameController,
-            ),
-            const SizedBox(height: AppConstants.spacingLg),
-            AppTextField(
-              label: 'Phone Number',
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-            ),
-            const SizedBox(height: AppConstants.spacingLg),
-            AppTextField(
-              label: 'Bio',
-              controller: _bioController,
-              maxLines: 4,
-            ),
-            const SizedBox(height: AppConstants.spacingXl),
-            const Text(
-              'Services',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-            ),
-            const SizedBox(height: AppConstants.spacingMd),
-            Wrap(
-              spacing: AppConstants.spacingSm,
-              runSpacing: AppConstants.spacingSm,
+            ],
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppConstants.spacingLg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ...services.map((s) {
-                  final label = AppConstants.serviceCategoryLabels[s as String] ?? s;
-                  return Chip(
-                    label: Text(label, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13)),
-                    backgroundColor: AppColors.bgTertiary,
-                    deleteIcon: const Icon(LucideIcons.x, size: 14, color: AppColors.textMuted),
-                    onDeleted: () {},
-                    side: BorderSide.none,
-                  );
-                }),
-                ActionChip(
-                  label: const Text('+ Add', style: TextStyle(color: AppColors.accent, fontSize: 13)),
-                  onPressed: () {
-                    AppSnackbar.show(context, 'Add service coming soon', type: SnackbarType.info);
-                  },
-                  backgroundColor: AppColors.bgTertiary,
-                  side: BorderSide.none,
+                Center(
+                  child: Column(
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          AppSnackbar.show(context, 'Photo upload coming soon', type: SnackbarType.info);
+                        },
+                        child: Stack(
+                          children: [
+                            CircleAvatar(
+                              radius: 48,
+                              backgroundColor: AppColors.bgTertiary,
+                              child: const Icon(LucideIcons.user, size: 48, color: AppColors.textMuted),
+                            ),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: Container(
+                                width: 28,
+                                height: 28,
+                                decoration: BoxDecoration(
+                                  color: AppColors.accent,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.camera_alt, size: 16, color: AppColors.bgPrimary),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppConstants.spacingSm),
+                      if (profile != null)
+                        StatusBadge(status: profile.status == ProviderStatus.verified
+                            ? 'verified'
+                            : profile.status == ProviderStatus.blocked
+                                ? 'blocked'
+                                : 'pending_verification'),
+                    ],
+                  ),
                 ),
+                const SizedBox(height: AppConstants.spacingXl),
+                AppTextField(
+                  label: 'Display Name',
+                  controller: _nameController,
+                ),
+                const SizedBox(height: AppConstants.spacingLg),
+                AppTextField(
+                  label: 'Phone Number',
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: AppConstants.spacingLg),
+                AppTextField(
+                  label: 'Bio',
+                  controller: _bioController,
+                  maxLines: 4,
+                ),
+                const SizedBox(height: AppConstants.spacingXl),
+                const Text(
+                  'Services',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: AppConstants.spacingMd),
+                Wrap(
+                  spacing: AppConstants.spacingSm,
+                  runSpacing: AppConstants.spacingSm,
+                  children: [
+                    ..._selectedServices.map((s) {
+                      final label = AppConstants.serviceCategoryLabels[s] ?? s;
+                      return Chip(
+                        label: Text(label, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        backgroundColor: AppColors.bgTertiary,
+                        deleteIcon: const Icon(LucideIcons.x, size: 14, color: AppColors.textMuted),
+                        onDeleted: () {
+                          setState(() => _selectedServices.remove(s));
+                        },
+                        side: BorderSide.none,
+                      );
+                    }),
+                    ActionChip(
+                      label: const Text('+ Add', style: TextStyle(color: AppColors.accent, fontSize: 13)),
+                      onPressed: _showServicePicker,
+                      backgroundColor: AppColors.bgTertiary,
+                      side: BorderSide.none,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppConstants.spacingXl),
+                const Divider(color: AppColors.border),
+                const SizedBox(height: AppConstants.spacingMd),
+                _buildMenuItem(
+                  icon: LucideIcons.clock,
+                  title: 'Availability',
+                  subtitle: 'Set your working hours',
+                  onTap: () => context.push('/provider/availability'),
+                ),
+                _buildMenuItem(
+                  icon: LucideIcons.dollarSign,
+                  title: 'Pricing',
+                  subtitle: 'Visit fee: Rs. ${profile?.visitFee.toStringAsFixed(0) ?? '0'}',
+                  onTap: () => context.push('/provider/pricing'),
+                ),
+                _buildMenuItem(
+                  icon: LucideIcons.star,
+                  title: 'Reviews & Ratings',
+                  subtitle: '${profile?.ratingAvg.toStringAsFixed(1) ?? '0.0'} ★ (${profile?.ratingCount ?? 0} reviews)',
+                  onTap: () => context.push('/provider/reviews'),
+                ),
+                _buildMenuItem(
+                  icon: LucideIcons.fileText,
+                  title: 'Verification Documents',
+                  subtitle: '${profile?.verificationDocs.length ?? 0} document(s) uploaded',
+                  onTap: () => AppSnackbar.show(context, 'Re-upload documents coming soon', type: SnackbarType.info),
+                ),
+                const SizedBox(height: AppConstants.spacingXl),
+                const Text(
+                  'Service Radius',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: AppConstants.spacingMd),
+                Row(
+                  children: [
+                    const Text('5 km', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                    Expanded(
+                      child: Slider(
+                        value: _serviceRadius.toDouble(),
+                        min: 5,
+                        max: 20,
+                        divisions: 3,
+                        activeColor: AppColors.accent,
+                        inactiveColor: AppColors.bgTertiary,
+                        onChanged: (v) => setState(() => _serviceRadius = v.round()),
+                      ),
+                    ),
+                    const Text('20 km', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                  ],
+                ),
+                Center(
+                  child: Text(
+                    '$_serviceRadius km',
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.accent),
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spacingXl),
+                const Divider(color: AppColors.border),
+                const SizedBox(height: AppConstants.spacingMd),
+                AppButton(
+                  label: 'Save Changes',
+                  onPressed: _isSaving ? null : _save,
+                  variant: AppButtonVariant.primary,
+                  loading: _isSaving,
+                ),
+                const SizedBox(height: AppConstants.spacingLg),
+                AppButton(
+                  label: 'Sign Out',
+                  icon: LucideIcons.logOut,
+                  onPressed: () {
+                    ref.read(authProvider.notifier).logout();
+                    context.go('/auth/login');
+                  },
+                  variant: AppButtonVariant.destructive,
+                ),
+                const SizedBox(height: AppConstants.spacingXxl),
               ],
             ),
-            const SizedBox(height: AppConstants.spacingXl),
-            const Divider(color: AppColors.border),
-            const SizedBox(height: AppConstants.spacingMd),
-            _buildMenuItem(
-              icon: LucideIcons.clock,
-              title: 'Availability',
-              subtitle: 'Set your working hours',
-              onTap: () {
-                context.go('/provider/availability');
-              },
-            ),
-            _buildMenuItem(
-              icon: LucideIcons.dollarSign,
-              title: 'Pricing',
-              subtitle: 'Manage service fees',
-              onTap: () {
-                context.go('/provider/pricing');
-              },
-            ),
-            _buildMenuItem(
-              icon: LucideIcons.star,
-              title: 'Reviews & Ratings',
-              subtitle: '$ratingAvg ★ ($ratingCount reviews)',
-              onTap: () {
-                context.go('/provider/reviews');
-              },
-            ),
-            _buildMenuItem(
-              icon: LucideIcons.fileText,
-              title: 'Verification Documents',
-              subtitle: '${verificationDocs.length} document(s) uploaded',
-              onTap: () {
-                AppSnackbar.show(context, 'Re-upload documents coming soon', type: SnackbarType.info);
-              },
-            ),
-            const SizedBox(height: AppConstants.spacingXl),
-            const Divider(color: AppColors.border),
-            const SizedBox(height: AppConstants.spacingMd),
-            AppButton(
-              label: 'Save Changes',
-              onPressed: () {
-                if (providerData == null) return;
-                providerData['displayName'] = _nameController.text;
-                providerData['phone'] = _phoneController.text;
-                providerData['bio'] = _bioController.text.isEmpty ? null : _bioController.text;
-                ref.invalidate(mockProviderByIdProvider(userId));
-                AppSnackbar.show(context, 'Profile updated', type: SnackbarType.success);
-              },
-              variant: AppButtonVariant.primary,
-            ),
-            const SizedBox(height: AppConstants.spacingLg),
-            AppButton(
-              label: 'Sign Out',
-              icon: LucideIcons.logOut,
-              onPressed: () {
-                ref.read(authProvider.notifier).logout();
-                context.go('/auth/login');
-              },
-              variant: AppButtonVariant.destructive,
-            ),
-            const SizedBox(height: AppConstants.spacingXxl),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 

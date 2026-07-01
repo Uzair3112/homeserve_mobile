@@ -179,7 +179,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                   TextButton(
-                    onPressed: () => context.go('/auth/login'),
+                    onPressed: () => context.push('/auth/login'),
                     child: const Text(
                       'Sign In',
                       style: TextStyle(color: AppColors.accent),

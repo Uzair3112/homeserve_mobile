@@ -1,5 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import '../../../features/auth/domain/auth_user.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../features/customer/booking/domain/booking.dart';
 import '../../../features/customer/complaints/domain/complaint.dart';
 import '../../../features/customer/ratings/domain/rating.dart';
@@ -11,6 +12,37 @@ import 'data_service.dart';
 class MockDataService implements DataService {
   int _idCounter = 0;
   String get _nextId => '${++_idCounter}';
+
+  MockDataService() {
+    _init();
+  }
+
+  Future<void> _init() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final stored = prefs.getString('mock_providers');
+      if (stored != null) {
+        final decoded = json.decode(stored) as List<dynamic>;
+        final loaded = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+        if (loaded.isNotEmpty) {
+          MockData.providers.clear();
+          MockData.providers.addAll(loaded);
+        }
+      }
+    } catch (e) {
+      debugPrint('MockDataService init error: $e');
+    }
+  }
+
+  Future<void> _persistProviders() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = json.encode(MockData.providers);
+      await prefs.setString('mock_providers', encoded);
+    } catch (e) {
+      debugPrint('MockDataService persist error: $e');
+    }
+  }
 
   @override
   Future<List<ProviderProfile>> getProviders() async {
@@ -183,6 +215,7 @@ class MockDataService implements DataService {
       final oldAvg = provider['ratingAvg'] as double;
       provider['ratingAvg'] = ((oldAvg * (count - 1)) + stars) / count;
       provider['ratingCount'] = count;
+      await _persistProviders();
     }
   }
 
@@ -254,6 +287,7 @@ class MockDataService implements DataService {
     final index = MockData.providers.indexWhere((p) => p['id'] == providerId);
     if (index != -1) {
       MockData.providers[index].addAll(updates);
+      await _persistProviders();
     }
   }
 
@@ -276,7 +310,7 @@ class MockDataService implements DataService {
       'serviceRadiusKm': profile.serviceRadiusKm,
       'location': profile.location != null ? {'lat': profile.location!.lat, 'lng': profile.location!.lng} : null,
       'geohash': profile.geohash,
-      'status': profile.status.name == 'verified' ? 'verified' : 'pending_verification',
+      'status': profile.status == ProviderStatus.verified ? 'verified' : 'pending_verification',
       'isOnline': profile.isOnline,
       'ratingAvg': profile.ratingAvg,
       'ratingCount': profile.ratingCount,
@@ -285,6 +319,7 @@ class MockDataService implements DataService {
       'verificationDocs': profile.verificationDocs,
       'createdAt': profile.createdAt,
     });
+    await _persistProviders();
   }
 
   ProviderProfile _mapProvider(Map<String, dynamic> data) {

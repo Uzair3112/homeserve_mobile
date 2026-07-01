@@ -30,7 +30,7 @@ class CustomerProfileScreen extends ConsumerWidget {
           _buildMenuTile(context, LucideIcons.pencil, 'Edit Profile', () {}),
           _buildMenuTile(context, LucideIcons.mapPin, 'Saved Addresses', () {}),
           _buildMenuTile(context, LucideIcons.lock, 'Change Password', () {}),
-          _buildMenuTile(context, LucideIcons.bell, 'Notification Preferences', () => context.go('/notifications')),
+          _buildMenuTile(context, LucideIcons.bell, 'Notification Preferences', () => context.push('/notifications')),
           const SizedBox(height: AppConstants.spacingXl),
           const Divider(color: AppColors.border),
           const SizedBox(height: AppConstants.spacingXl),

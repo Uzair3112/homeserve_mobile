@@ -81,7 +81,7 @@ class NotificationsScreen extends ConsumerWidget {
                       ref.invalidate(mockNotificationsProvider);
                     }
                     if (data != null && data['bookingId'] != null) {
-                      context.go('/customer/booking/${data['bookingId']}');
+                      context.push('/customer/booking/${data['bookingId']}');
                     }
                   },
                   child: Container(

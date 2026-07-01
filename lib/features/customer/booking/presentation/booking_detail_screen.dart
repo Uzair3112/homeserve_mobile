@@ -354,14 +354,14 @@ class BookingDetailScreen extends ConsumerWidget {
         if (status == 'completed') ...[
           AppButton(
             label: 'Rate & Review',
-            onPressed: () => context.go('/customer/rate/$bookingId'),
+            onPressed: () => context.push('/customer/rate/$bookingId'),
             icon: LucideIcons.star,
           ),
           const SizedBox(height: AppConstants.spacingMd),
           AppButton(
             label: 'File Complaint',
             variant: AppButtonVariant.outline,
-            onPressed: () => context.go('/customer/new-complaint'),
+            onPressed: () => context.push('/customer/new-complaint'),
             icon: LucideIcons.alertTriangle,
           ),
         ],

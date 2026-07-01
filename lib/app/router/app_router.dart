@@ -31,11 +31,10 @@ import '../../features/provider/reviews/presentation/provider_reviews_screen.dar
 import '../../features/shared/notifications/presentation/notifications_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authProvider);
-
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: '/splash',
     redirect: (context, state) {
+      final authState = ref.read(authProvider);
       final location = state.matchedLocation;
       final isAuthRoute = location.startsWith('/auth');
       final isSplash = location == '/splash';
@@ -168,4 +167,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+
+  ref.listen(authProvider, (prev, next) {
+    router.refresh();
+  });
+
+  return router;
 });

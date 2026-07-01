@@ -60,7 +60,7 @@ class PendingScreen extends ConsumerWidget {
             AppButton(
               label: 'Edit Application',
               icon: LucideIcons.edit,
-              onPressed: () => context.go('/provider/registration'),
+              onPressed: () => context.push('/provider/registration'),
               variant: AppButtonVariant.outline,
             ),
             const SizedBox(height: AppConstants.spacingLg),

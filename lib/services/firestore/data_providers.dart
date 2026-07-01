@@ -30,6 +30,67 @@ final providersListProvider = FutureProvider<List<ProviderProfile>>((ref) async 
   return service.getProviders();
 });
 
+final allProvidersMapProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  final svc = ref.watch(dataServiceProvider);
+  final providers = await svc.getProviders();
+  return providers
+    .map((p) => <String, dynamic>{
+      'id': p.id,
+      'displayName': p.displayName,
+      'photoUrl': p.photoUrl,
+      'phone': p.phone,
+      'email': p.email,
+      'bio': p.bio,
+      'services': p.services,
+      'visitFee': p.visitFee,
+      'workingHours': p.workingHours.map((k, v) => MapEntry(k, {
+        'open': v.open,
+        'close': v.close,
+        'isOff': v.isOff,
+      })),
+      'serviceRadiusKm': p.serviceRadiusKm,
+      'location': p.location != null ? {'lat': p.location!.lat, 'lng': p.location!.lng} : null,
+      'geohash': p.geohash,
+      'status': p.status == ProviderStatus.verified ? 'verified' : 'pending_verification',
+      'isOnline': p.isOnline,
+      'ratingAvg': p.ratingAvg,
+      'ratingCount': p.ratingCount,
+      'verificationDocs': p.verificationDocs,
+      'createdAt': p.createdAt,
+    })
+    .toList();
+});
+
+final providerByIdMapProvider = FutureProvider.family<Map<String, dynamic>?, String>((ref, id) async {
+  final svc = ref.watch(dataServiceProvider);
+  final p = await svc.getProviderById(id);
+  if (p == null) return null;
+  return <String, dynamic>{
+    'id': p.id,
+    'displayName': p.displayName,
+    'photoUrl': p.photoUrl,
+    'phone': p.phone,
+    'email': p.email,
+    'bio': p.bio,
+    'services': p.services,
+    'visitFee': p.visitFee,
+    'workingHours': p.workingHours.map((k, v) => MapEntry(k, {
+      'open': v.open,
+      'close': v.close,
+      'isOff': v.isOff,
+    })),
+    'serviceRadiusKm': p.serviceRadiusKm,
+    'location': p.location != null ? {'lat': p.location!.lat, 'lng': p.location!.lng} : null,
+    'geohash': p.geohash,
+    'status': p.status == ProviderStatus.verified ? 'verified' : 'pending_verification',
+    'isOnline': p.isOnline,
+    'ratingAvg': p.ratingAvg,
+    'ratingCount': p.ratingCount,
+    'verificationDocs': p.verificationDocs,
+    'createdAt': p.createdAt,
+  };
+});
+
 final verifiedProvidersByServiceProvider =
     FutureProvider.family<List<ProviderProfile>, String>((ref, service) async {
   final svc = ref.watch(dataServiceProvider);

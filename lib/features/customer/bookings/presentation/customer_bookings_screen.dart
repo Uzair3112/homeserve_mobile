@@ -59,7 +59,7 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
                   title: _emptyTitle(),
                   description: _emptyDescription(),
                   ctaLabel: _currentTab == 0 ? 'Find Providers' : null,
-                  onCta: _currentTab == 0 ? () => context.go('/customer/discovery') : null,
+                   onCta: _currentTab == 0 ? () => context.push('/customer/discovery') : null,
                 )
               : ListView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingLg),
@@ -78,7 +78,7 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
                         visitFee: (b['visitFee'] as num).toDouble(),
                         workFee: b['workFee'] != null ? (b['workFee'] as num).toDouble() : null,
                         totalFee: b['totalFee'] != null ? (b['totalFee'] as num).toDouble() : null,
-                        onTap: () => context.go('/customer/booking/${b['id']}'),
+                        onTap: () => context.push('/customer/booking/${b['id']}'),
                       ),
                     );
                   },
