@@ -25,7 +25,7 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
   int _tabIndex = 0;
   final _workFeeController = TextEditingController();
 
-  static const _tabs = ['Pending', 'Confirmed', 'In Progress', 'Completed', 'Rejected'];
+  static const _tabs = ['Pending', 'Confirmed', 'In Progress', 'Waiting', 'Completed', 'Rejected'];
 
   List<String> _tabStatuses(int index) {
     switch (index) {
@@ -36,8 +36,10 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
       case 2:
         return ['in_progress'];
       case 3:
-        return ['completed'];
+        return ['awaiting_confirmation'];
       case 4:
+        return ['completed'];
+      case 5:
         return ['rejected', 'cancelled'];
       default:
         return [];
@@ -173,6 +175,14 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                             isActive: status == 'in_progress',
                           ),
                           StatusStep(
+                            label: 'Awaiting Confirmation',
+                            timestamp: statusHistory.where((s) => s['status'] == 'awaiting_confirmation').isNotEmpty
+                              ? statusHistory.firstWhere((s) => s['status'] == 'awaiting_confirmation')['at'] as DateTime?
+                              : null,
+                            isCompleted: statusHistory.any((s) => s['status'] == 'awaiting_confirmation') || status == 'completed',
+                            isActive: status == 'awaiting_confirmation',
+                          ),
+                          StatusStep(
                             label: 'Completed',
                             timestamp: statusHistory.where((s) => s['status'] == 'completed').isNotEmpty
                               ? statusHistory.firstWhere((s) => s['status'] == 'completed')['at'] as DateTime?
@@ -204,14 +214,34 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                           icon: LucideIcons.checkCircle,
                           onPressed: () async {
                             final svc = ref.read(dataServiceProvider);
-                            await svc.updateBookingStatus(booking['id'] as String, 'completed');
+                            await svc.updateBookingStatus(booking['id'] as String, 'awaiting_confirmation');
                             ref.invalidate(providerBookingsMapProvider);
                             ref.invalidate(customerBookingsMapProvider);
                             ref.invalidate(bookingByIdMapProvider(booking['id'] as String));
-                            AppSnackbar.show(context, 'Job marked as completed', type: SnackbarType.success);
+                            AppSnackbar.show(context, 'Job submitted for customer confirmation', type: SnackbarType.success);
                             Navigator.pop(context);
                           },
                           variant: AppButtonVariant.primary,
+                        ),
+                      if (status == 'awaiting_confirmation')
+                        Container(
+                          padding: const EdgeInsets.all(AppConstants.spacingMd),
+                          decoration: BoxDecoration(
+                            color: Colors.indigo.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(LucideIcons.clock, size: 16, color: Colors.indigo),
+                              const SizedBox(width: AppConstants.spacingSm),
+                              Expanded(
+                                child: Text(
+                                  'Waiting for customer to confirm completion',
+                                  style: const TextStyle(color: Colors.indigo, fontSize: 13),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       if (status == 'completed') ...[
                         if (booking['workFee'] == null) ...[

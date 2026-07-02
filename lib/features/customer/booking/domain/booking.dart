@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-enum BookingStatus { requested, confirmed, inProgress, completed, rejected, cancelled }
+enum BookingStatus { requested, confirmed, inProgress, awaitingConfirmation, completed, rejected, cancelled }
 
 class BookingAddress extends Equatable {
   final String text;
@@ -126,7 +126,8 @@ class Booking extends Equatable {
   bool get isActive =>
       status == BookingStatus.requested ||
       status == BookingStatus.confirmed ||
-      status == BookingStatus.inProgress;
+      status == BookingStatus.inProgress ||
+      status == BookingStatus.awaitingConfirmation;
 
   bool get isTerminal =>
       status == BookingStatus.completed ||

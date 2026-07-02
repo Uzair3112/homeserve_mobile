@@ -92,6 +92,48 @@ final nearbyProvidersProvider = FutureProvider<List<Map<String, dynamic>>>((ref)
   }).toList();
 });
 
+final nearbyProvidersByServiceProvider = FutureProvider.family<List<Map<String, dynamic>>, String>((ref, service) async {
+  final svc = ref.watch(dataServiceProvider);
+  final profiles = await svc.getVerifiedProvidersByService(service);
+  final location = await ref.watch(currentLocationProvider.future);
+
+  final providers = profiles.map((p) => <String, dynamic>{
+    'id': p.id,
+    'displayName': p.displayName,
+    'photoUrl': p.photoUrl,
+    'phone': p.phone,
+    'email': p.email,
+    'bio': p.bio,
+    'services': p.services,
+    'visitFee': p.visitFee,
+    'workingHours': p.workingHours.map((k, v) => MapEntry(k, {
+      'open': v.open,
+      'close': v.close,
+      'isOff': v.isOff,
+    })),
+    'serviceRadiusKm': p.serviceRadiusKm,
+    'location': p.location != null ? {'lat': p.location!.lat, 'lng': p.location!.lng} : null,
+    'geohash': p.geohash,
+    'status': p.status == ProviderStatus.verified ? 'verified' : 'pending_verification',
+    'isOnline': p.isOnline,
+    'ratingAvg': p.ratingAvg,
+    'ratingCount': p.ratingCount,
+    'verificationDocs': p.verificationDocs,
+    'createdAt': p.createdAt,
+  }).toList();
+
+  if (location == null) return providers;
+  const maxDistanceKm = 20;
+  return providers.where((p) {
+    final loc = p['location'] as Map<String, dynamic>?;
+    if (loc == null) return false;
+    final lat = (loc['lat'] as num).toDouble();
+    final lng = (loc['lng'] as num).toDouble();
+    final distance = calculateDistance(location.latitude, location.longitude, lat, lng);
+    return distance <= maxDistanceKm;
+  }).toList();
+});
+
 final providerByIdMapProvider = FutureProvider.family<Map<String, dynamic>?, String>((ref, id) async {
   final svc = ref.watch(dataServiceProvider);
   final p = await svc.getProviderById(id);
@@ -154,6 +196,7 @@ final providerByIdProvider = FutureProvider.family<ProviderProfile?, String>((re
 String _bookingStatusToString(BookingStatus s) {
   switch (s) {
     case BookingStatus.inProgress: return 'in_progress';
+    case BookingStatus.awaitingConfirmation: return 'awaiting_confirmation';
     default: return s.name;
   }
 }
@@ -206,13 +249,13 @@ final providerBookingsProvider = StreamProvider<List<Booking>>((ref) async* {
   }
 
   final svc = ref.watch(dataServiceProvider);
-  final providers = await svc.getProviders();
-  
+
   String providerId = user.id;
   final directProfile = await svc.getProviderById(user.id);
   if (directProfile != null) {
     providerId = directProfile.id;
   } else {
+    final providers = await svc.getProviders();
     for (final provider in providers) {
       if (provider.email.toLowerCase() == user.email.toLowerCase()) {
         providerId = provider.id;

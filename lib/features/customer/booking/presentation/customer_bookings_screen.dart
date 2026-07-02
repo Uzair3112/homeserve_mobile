@@ -26,7 +26,7 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
       case 0:
         return true;
       case 1:
-        return ['requested', 'confirmed', 'in_progress'].contains(status);
+        return ['requested', 'confirmed', 'in_progress', 'awaiting_confirmation'].contains(status);
       case 2:
         return status == 'completed';
       case 3:

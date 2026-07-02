@@ -10,7 +10,6 @@ import '../../../../core/widgets/star_rating.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../services/firestore/data_providers.dart';
-import '../../../../services/firestore/data_service.dart';
 import '../../../auth/providers/auth_provider.dart';
 
 class RateBookingScreen extends ConsumerStatefulWidget {
@@ -42,26 +41,40 @@ class _RateBookingScreenState extends ConsumerState<RateBookingScreen> {
     final user = ref.read(authProvider).user;
     if (user == null) return;
 
-    final bookings = ref.read(customerBookingsMapProvider).valueOrNull ?? [];
-    final booking = bookings.where((b) => b['id'] == widget.bookingId).firstOrNull;
-    if (booking == null) return;
+    final booking = ref.read(bookingByIdMapProvider(widget.bookingId)).valueOrNull;
+    if (booking == null) {
+      AppSnackbar.show(context, 'Booking not found', type: SnackbarType.error);
+      return;
+    }
 
     setState(() => _submitting = true);
 
-    final svc = ref.read(dataServiceProvider);
-    await svc.createRating(
-      bookingId: widget.bookingId,
-      customerId: user.id,
-      customerName: user.name,
-      providerId: booking['providerId'],
-      providerName: booking['providerName'],
-      stars: _rating.toInt(),
-      review: _reviewController.text.trim().isEmpty ? null : _reviewController.text.trim(),
-    );
+    try {
+      final svc = ref.read(dataServiceProvider);
+      await svc.createRating(
+        bookingId: widget.bookingId,
+        customerId: user.id,
+        customerName: user.name,
+        providerId: booking['providerId'],
+        providerName: booking['providerName'],
+        stars: _rating.toInt(),
+        review: _reviewController.text.trim().isEmpty ? null : _reviewController.text.trim(),
+      );
 
-    setState(() => _submitting = false);
-    AppSnackbar.show(context, 'Rating submitted! Thank you.', type: SnackbarType.success);
-    if (context.mounted) context.pop();
+      if (booking['status'] == 'awaiting_confirmation') {
+        await svc.updateBookingStatus(widget.bookingId, 'completed');
+      }
+
+      setState(() => _submitting = false);
+      ref.invalidate(customerBookingsMapProvider);
+      ref.invalidate(providerBookingsMapProvider);
+      ref.invalidate(bookingByIdMapProvider(widget.bookingId));
+      AppSnackbar.show(context, 'Rating submitted! Thank you.', type: SnackbarType.success);
+      if (context.mounted) context.pop();
+    } catch (e) {
+      setState(() => _submitting = false);
+      AppSnackbar.show(context, 'Failed to submit rating. Please try again.', type: SnackbarType.error);
+    }
   }
 
   @override

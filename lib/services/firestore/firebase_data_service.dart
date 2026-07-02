@@ -464,6 +464,7 @@ class FirebaseDataService implements DataService {
     switch (s) {
       case 'confirmed': return BookingStatus.confirmed;
       case 'in_progress': return BookingStatus.inProgress;
+      case 'awaiting_confirmation': return BookingStatus.awaitingConfirmation;
       case 'completed': return BookingStatus.completed;
       case 'rejected': return BookingStatus.rejected;
       case 'cancelled': return BookingStatus.cancelled;

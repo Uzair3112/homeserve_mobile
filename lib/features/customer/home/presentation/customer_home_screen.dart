@@ -44,7 +44,7 @@ class CustomerHomeScreen extends ConsumerWidget {
 
     final activeBookings = bookings.where((b) =>
       b['customerId'] == customerId &&
-      ['requested', 'confirmed', 'in_progress'].contains(b['status'])
+      ['requested', 'confirmed', 'in_progress', 'awaiting_confirmation'].contains(b['status'])
     ).toList();
 
     final completedBookings = bookings.where((b) =>

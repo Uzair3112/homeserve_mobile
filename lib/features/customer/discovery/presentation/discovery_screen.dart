@@ -34,16 +34,14 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final providersAsync = ref.watch(nearbyProvidersProvider);
+    final providersAsync = _selectedService != null
+        ? ref.watch(nearbyProvidersByServiceProvider(_selectedService!))
+        : ref.watch(nearbyProvidersProvider);
     final locationAsync = ref.watch(currentLocationProvider);
 
     return providersAsync.when(
       data: (providers) {
-        var filtered = providers.where((p) {
-          if (_selectedService == null) return true;
-          final services = (p['services'] as List<dynamic>).cast<String>();
-          return services.contains(_selectedService);
-        }).toList();
+        var filtered = providers;
 
         final position = locationAsync.valueOrNull;
         final userLatLng = position != null ? LatLng(position.latitude, position.longitude) : null;

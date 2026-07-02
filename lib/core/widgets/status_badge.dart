@@ -20,6 +20,8 @@ class StatusBadge extends StatelessWidget {
         return Colors.blue;
       case 'in_progress':
         return AppColors.accent;
+      case 'awaiting_confirmation':
+        return Colors.indigo;
       case 'completed':
         return AppColors.success;
       case 'rejected':

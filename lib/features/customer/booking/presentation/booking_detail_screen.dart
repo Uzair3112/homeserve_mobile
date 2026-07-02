@@ -114,7 +114,7 @@ class BookingDetailScreen extends ConsumerWidget {
   }
 
   List<StatusStep> _buildStatusSteps(String status, List<Map<String, dynamic>> history) {
-    final allStatuses = ['requested', 'confirmed', 'in_progress', 'completed'];
+    final allStatuses = ['requested', 'confirmed', 'in_progress', 'awaiting_confirmation', 'completed'];
     final statusIndex = allStatuses.indexOf(status);
 
     // If terminal (cancelled/rejected), show up to that point
@@ -151,7 +151,7 @@ class BookingDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildProviderInfo(Map<String, dynamic> booking, String status) {
-    final showContact = ['confirmed', 'in_progress', 'completed'].contains(status);
+    final showContact = ['confirmed', 'in_progress', 'awaiting_confirmation', 'completed'].contains(status);
     return Container(
       padding: const EdgeInsets.all(AppConstants.spacingLg),
       decoration: BoxDecoration(
@@ -367,6 +367,44 @@ class BookingDetailScreen extends ConsumerWidget {
               AppSnackbar.show(context, 'Provider contact: ${booking['providerPhone'] ?? 'N/A'}', type: SnackbarType.info);
             },
             icon: LucideIcons.phone,
+          ),
+        if (status == 'awaiting_confirmation')
+          Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppConstants.spacingLg),
+                decoration: BoxDecoration(
+                  color: Colors.indigo.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+                  border: Border.all(color: Colors.indigo.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(LucideIcons.info, size: 20, color: Colors.indigo),
+                    const SizedBox(width: AppConstants.spacingMd),
+                    const Expanded(
+                      child: Text(
+                        'The provider has marked the job as complete. Please confirm and rate their work.',
+                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppConstants.spacingMd),
+              AppButton(
+                label: 'Confirm Completion & Rate',
+                onPressed: () => context.push('/customer/rate/$bookingId'),
+                icon: LucideIcons.checkCircle,
+              ),
+              const SizedBox(height: AppConstants.spacingMd),
+              AppButton(
+                label: 'File Complaint',
+                variant: AppButtonVariant.outline,
+                onPressed: () => context.push('/customer/new-complaint'),
+                icon: LucideIcons.alertTriangle,
+              ),
+            ],
           ),
         if (status == 'completed') ...[
           AppButton(
