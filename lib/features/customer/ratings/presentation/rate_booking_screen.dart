@@ -9,8 +9,9 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/star_rating.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../services/firestore/data_providers.dart';
+import '../../../../services/firestore/data_service.dart';
 import '../../../auth/providers/auth_provider.dart';
-import '../../../auth/providers/mock_data.dart';
 
 class RateBookingScreen extends ConsumerStatefulWidget {
   final String bookingId;
@@ -32,7 +33,7 @@ class _RateBookingScreenState extends ConsumerState<RateBookingScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (_rating == 0) {
       AppSnackbar.show(context, 'Please select a rating', type: SnackbarType.error);
       return;
@@ -41,34 +42,22 @@ class _RateBookingScreenState extends ConsumerState<RateBookingScreen> {
     final user = ref.read(authProvider).user;
     if (user == null) return;
 
-    final bookings = ref.read(mockBookingsProvider);
+    final bookings = ref.read(customerBookingsMapProvider).valueOrNull ?? [];
     final booking = bookings.where((b) => b['id'] == widget.bookingId).firstOrNull;
     if (booking == null) return;
 
     setState(() => _submitting = true);
 
-    MockData.ratings.add({
-      'id': MockData.nextId,
-      'bookingId': widget.bookingId,
-      'customerId': user.id,
-      'customerName': user.name,
-      'providerId': booking['providerId'],
-      'providerName': booking['providerName'],
-      'stars': _rating.toInt(),
-      'review': _reviewController.text.trim().isEmpty ? null : _reviewController.text.trim(),
-      'createdAt': DateTime.now(),
-    });
-
-    // Update provider rating
-    final providerIdx = MockData.providers.indexWhere((p) => p['id'] == booking['providerId']);
-    if (providerIdx >= 0) {
-      final currentCount = MockData.providers[providerIdx]['ratingCount'] as int;
-      final currentAvg = (MockData.providers[providerIdx]['ratingAvg'] as num).toDouble();
-      final newCount = currentCount + 1;
-      final newAvg = ((currentAvg * currentCount) + _rating) / newCount;
-      MockData.providers[providerIdx]['ratingCount'] = newCount;
-      MockData.providers[providerIdx]['ratingAvg'] = double.parse(newAvg.toStringAsFixed(1));
-    }
+    final svc = ref.read(dataServiceProvider);
+    await svc.createRating(
+      bookingId: widget.bookingId,
+      customerId: user.id,
+      customerName: user.name,
+      providerId: booking['providerId'],
+      providerName: booking['providerName'],
+      stars: _rating.toInt(),
+      review: _reviewController.text.trim().isEmpty ? null : _reviewController.text.trim(),
+    );
 
     setState(() => _submitting = false);
     AppSnackbar.show(context, 'Rating submitted! Thank you.', type: SnackbarType.success);
@@ -77,7 +66,7 @@ class _RateBookingScreenState extends ConsumerState<RateBookingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bookings = ref.watch(mockBookingsProvider);
+    final bookings = ref.watch(customerBookingsMapProvider).valueOrNull ?? [];
     final booking = bookings.where((b) => b['id'] == widget.bookingId).firstOrNull;
 
     if (booking == null) {

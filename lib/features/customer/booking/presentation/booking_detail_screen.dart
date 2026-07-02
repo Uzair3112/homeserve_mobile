@@ -10,6 +10,8 @@ import '../../../../core/widgets/booking_status_timeline.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../services/firestore/data_providers.dart';
+import '../../../../services/firestore/data_service.dart';
 import '../../../auth/providers/auth_provider.dart';
 
 class BookingDetailScreen extends ConsumerWidget {
@@ -19,9 +21,24 @@ class BookingDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bookings = ref.watch(mockBookingsProvider);
-    final booking = bookings.where((b) => b['id'] == bookingId).firstOrNull;
+    final bookingAsync = ref.watch(bookingByIdMapProvider(bookingId));
 
+    return bookingAsync.when(
+      data: (booking) => _buildContent(context, ref, booking),
+      loading: () => Scaffold(
+        appBar: AppBar(title: const Text('Booking Details')),
+        body: const Center(child: CircularProgressIndicator(color: AppColors.accent)),
+      ),
+      error: (e, _) => Scaffold(
+        appBar: AppBar(title: const Text('Booking Details')),
+        body: Center(
+          child: Text('Failed to load booking: $e', style: const TextStyle(color: AppColors.error)),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, WidgetRef ref, Map<String, dynamic>? booking) {
     if (booking == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Booking Details')),
@@ -336,7 +353,7 @@ class BookingDetailScreen extends ConsumerWidget {
   Widget _buildActionButtons(BuildContext context, WidgetRef ref, Map<String, dynamic> booking, String status) {
     return Column(
       children: [
-        if (status == 'confirmed')
+        if (status == 'requested' || status == 'confirmed')
           AppButton(
             label: 'Cancel Booking',
             variant: AppButtonVariant.destructive,
@@ -385,13 +402,13 @@ class BookingDetailScreen extends ConsumerWidget {
             child: const Text('No', style: TextStyle(color: AppColors.textSecondary)),
           ),
           TextButton(
-            onPressed: () {
-              booking['status'] = 'cancelled';
-              booking['statusHistory']?.add({
-                'status': 'cancelled',
-                'at': DateTime.now(),
-                'by': 'customer',
-              });
+            onPressed: () async {
+              final bookingId = booking['id'] as String;
+              final svc = ref.read(dataServiceProvider);
+              await svc.updateBookingStatus(bookingId, 'cancelled', cancelledBy: 'customer');
+              ref.invalidate(customerBookingsMapProvider);
+              ref.invalidate(providerBookingsMapProvider);
+              ref.invalidate(bookingByIdMapProvider(bookingId));
               Navigator.pop(ctx);
               AppSnackbar.show(context, 'Booking cancelled', type: SnackbarType.info);
             },

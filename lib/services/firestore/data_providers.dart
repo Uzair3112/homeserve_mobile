@@ -128,28 +128,131 @@ final verifiedProvidersByServiceProvider =
   return svc.getVerifiedProvidersByService(service);
 });
 
+final currentProviderProfileIdProvider = FutureProvider<String?>((ref) async {
+  final user = ref.watch(authProvider).user;
+  if (user == null) return null;
+
+  final svc = ref.watch(dataServiceProvider);
+  final directProfile = await svc.getProviderById(user.id);
+  if (directProfile != null) return directProfile.id;
+
+  final providers = await svc.getProviders();
+  for (final provider in providers) {
+    if (provider.email.toLowerCase() == user.email.toLowerCase()) {
+      return provider.id;
+    }
+  }
+
+  return user.id;
+});
+
 final providerByIdProvider = FutureProvider.family<ProviderProfile?, String>((ref, id) async {
   final svc = ref.watch(dataServiceProvider);
   return svc.getProviderById(id);
 });
 
-final customerBookingsProvider = FutureProvider<List<Booking>>((ref) async {
+String _bookingStatusToString(BookingStatus s) {
+  switch (s) {
+    case BookingStatus.inProgress: return 'in_progress';
+    default: return s.name;
+  }
+}
+
+Map<String, dynamic> _bookingToMap(Booking b) {
+  return <String, dynamic>{
+    'id': b.id,
+    'customerId': b.customerId,
+    'providerId': b.providerId,
+    'customerName': b.customerName,
+    'providerName': b.providerName,
+    'providerPhoto': b.providerPhoto,
+    'service': b.service,
+    'status': _bookingStatusToString(b.status),
+    'scheduledAt': b.scheduledAt,
+    'address': {
+      'text': b.address.text,
+      'lat': b.address.lat,
+      'lng': b.address.lng,
+    },
+    'scope': b.scope,
+    'notes': b.notes,
+    'visitFee': b.visitFee,
+    'workFee': b.workFee,
+    'totalFee': b.totalFee,
+    'paymentMethod': b.paymentMethod,
+    'cancelledBy': b.cancelledBy,
+    'cancelReason': b.cancelReason,
+    'statusHistory': b.statusHistory.map((h) => {
+      'status': _bookingStatusToString(h.status),
+      'at': h.at,
+      'by': h.by,
+    }).toList(),
+    'createdAt': b.createdAt,
+  };
+}
+
+final customerBookingsProvider = StreamProvider<List<Booking>>((ref) {
   final user = ref.watch(authProvider).user;
-  if (user == null) return [];
+  if (user == null) return const Stream.empty();
   final svc = ref.watch(dataServiceProvider);
-  return svc.getBookingsForCustomer(user.id);
+  return svc.watchBookingsForCustomer(user.id);
 });
 
-final providerBookingsProvider = FutureProvider<List<Booking>>((ref) async {
+final providerBookingsProvider = StreamProvider<List<Booking>>((ref) async* {
   final user = ref.watch(authProvider).user;
-  if (user == null) return [];
+  if (user == null) {
+    yield const [];
+    return;
+  }
+
   final svc = ref.watch(dataServiceProvider);
-  return svc.getBookingsForProvider(user.id);
+  final providers = await svc.getProviders();
+  
+  String providerId = user.id;
+  final directProfile = await svc.getProviderById(user.id);
+  if (directProfile != null) {
+    providerId = directProfile.id;
+  } else {
+    for (final provider in providers) {
+      if (provider.email.toLowerCase() == user.email.toLowerCase()) {
+        providerId = provider.id;
+        break;
+      }
+    }
+  }
+
+  yield* svc.watchBookingsForProvider(providerId);
 });
 
-final bookingByIdProvider = FutureProvider.family<Booking?, String>((ref, id) async {
+final bookingByIdProvider = StreamProvider.family<Booking?, String>((ref, id) {
   final svc = ref.watch(dataServiceProvider);
-  return svc.getBookingById(id);
+  return svc.watchBookingById(id);
+});
+
+final customerBookingsMapProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
+  return ref.watch(customerBookingsProvider.stream).map((bookings) => bookings.map(_bookingToMap).toList());
+});
+
+final providerBookingsMapProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
+  return ref.watch(providerBookingsProvider.stream).map((bookings) => bookings.map(_bookingToMap).toList());
+});
+
+final bookingByIdMapProvider = StreamProvider.family<Map<String, dynamic>?, String>((ref, id) {
+  return ref.watch(bookingByIdProvider(id).stream).map((booking) {
+    if (booking == null) return null;
+    return _bookingToMap(booking);
+  });
+});
+
+final allBookingsMapProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  final svc = ref.watch(dataServiceProvider);
+  final providers = await svc.getProviders();
+  final allBookings = <Booking>[];
+  for (final p in providers) {
+    final bookings = await svc.getBookingsForProvider(p.id);
+    allBookings.addAll(bookings);
+  }
+  return allBookings.map(_bookingToMap).toList();
 });
 
 final providerRatingsProvider = FutureProvider.family<List<Rating>, String>((ref, providerId) async {

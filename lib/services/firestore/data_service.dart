@@ -13,7 +13,10 @@ abstract class DataService {
 
   Future<List<Booking>> getBookingsForCustomer(String customerId);
   Future<List<Booking>> getBookingsForProvider(String providerId);
+  Stream<List<Booking>> watchBookingsForCustomer(String customerId);
+  Stream<List<Booking>> watchBookingsForProvider(String providerId);
   Future<Booking?> getBookingById(String id);
+  Stream<Booking?> watchBookingById(String id);
   Future<Booking> createBooking({
     required String customerId,
     required String customerName,

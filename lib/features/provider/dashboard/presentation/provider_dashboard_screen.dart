@@ -9,9 +9,9 @@ import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/star_rating.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/app_snackbar.dart';
-import '../../../auth/providers/auth_provider.dart';
-import '../../../auth/providers/mock_data.dart';
 import '../../../../services/firestore/data_providers.dart';
+import '../../../../services/firestore/data_service.dart';
+import '../../../auth/providers/auth_provider.dart';
 
 class ProviderDashboardScreen extends ConsumerStatefulWidget {
   const ProviderDashboardScreen({super.key});
@@ -29,48 +29,24 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
   }
 
   Future<void> _onRefresh() async {
-    await Future.delayed(const Duration(milliseconds: 1200));
+    ref.invalidate(providerBookingsMapProvider);
   }
 
-  void _acceptBooking(Map<String, dynamic> booking) {
-    booking['status'] = 'confirmed';
-    booking['statusHistory'].add({
-      'status': 'confirmed',
-      'at': DateTime.now(),
-      'by': 'provider',
-    });
-    MockData.notifications.add({
-      'id': MockData.nextId,
-      'type': 'booking',
-      'title': 'Booking Confirmed',
-      'body': '${booking['providerName']} has accepted your ${AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service']} booking',
-      'data': {'bookingId': booking['id']},
-      'read': false,
-      'createdAt': DateTime.now(),
-    });
-    ref.invalidate(mockBookingsProvider);
-    ref.invalidate(mockNotificationsProvider);
+  Future<void> _acceptBooking(Map<String, dynamic> booking) async {
+    final svc = ref.read(dataServiceProvider);
+    await svc.updateBookingStatus(booking['id'] as String, 'confirmed');
+    ref.invalidate(providerBookingsMapProvider);
+    ref.invalidate(customerBookingsMapProvider);
+    ref.invalidate(bookingByIdMapProvider(booking['id'] as String));
     AppSnackbar.show(context, 'Booking accepted', type: SnackbarType.success);
   }
 
-  void _rejectBooking(Map<String, dynamic> booking) {
-    booking['status'] = 'rejected';
-    booking['statusHistory'].add({
-      'status': 'rejected',
-      'at': DateTime.now(),
-      'by': 'provider',
-    });
-    MockData.notifications.add({
-      'id': MockData.nextId,
-      'type': 'alert',
-      'title': 'Booking Rejected',
-      'body': '${booking['providerName']} has rejected your ${AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service']} booking',
-      'data': {'bookingId': booking['id']},
-      'read': false,
-      'createdAt': DateTime.now(),
-    });
-    ref.invalidate(mockBookingsProvider);
-    ref.invalidate(mockNotificationsProvider);
+  Future<void> _rejectBooking(Map<String, dynamic> booking) async {
+    final svc = ref.read(dataServiceProvider);
+    await svc.updateBookingStatus(booking['id'] as String, 'rejected');
+    ref.invalidate(providerBookingsMapProvider);
+    ref.invalidate(customerBookingsMapProvider);
+    ref.invalidate(bookingByIdMapProvider(booking['id'] as String));
     AppSnackbar.show(context, 'Booking rejected', type: SnackbarType.warning);
   }
 
@@ -79,7 +55,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
     final user = ref.watch(authProvider).user;
     final userId = user?.id ?? '';
     final providerAsync = ref.watch(providerByIdMapProvider(userId));
-    final allBookings = ref.watch(mockBookingsProvider);
+    final allBookings = ref.watch(providerBookingsMapProvider).valueOrNull ?? [];
     final allRatings = ref.watch(mockRatingsProvider);
 
     final providerData = providerAsync.valueOrNull;
@@ -87,7 +63,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
     final providerName = providerData?['displayName'] as String? ?? user?.name ?? '';
     final ratingAvg = (providerData?['ratingAvg'] as num?)?.toDouble() ?? 0;
 
-    final myBookings = allBookings.where((b) => b['providerId'] == userId).toList();
+    final myBookings = allBookings.toList();
     final incomingRequests = myBookings.where((b) => b['status'] == 'requested').toList();
     final upcomingJobs = myBookings.where((b) => b['status'] == 'confirmed').toList();
     final inProgressJobs = myBookings.where((b) => b['status'] == 'in_progress').toList();

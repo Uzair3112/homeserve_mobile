@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
 import 'app/app.dart';
+import 'features/auth/providers/mock_data.dart';
 import 'firebase_options.dart';
 import 'services/firestore/seed_data.dart';
 
@@ -44,6 +45,8 @@ void main() async {
   await dotenv.load();
 
   await _requestLocationPermission();
+
+  await MockData.loadFromPrefs();
 
   try {
     if (kIsWeb) {

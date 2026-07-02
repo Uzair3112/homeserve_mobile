@@ -8,8 +8,9 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../services/firestore/data_providers.dart';
+import '../../../../services/firestore/data_service.dart';
 import '../../../auth/providers/auth_provider.dart';
-import '../../../auth/providers/mock_data.dart';
 
 class CreateBookingScreen extends ConsumerStatefulWidget {
   const CreateBookingScreen({super.key});
@@ -79,7 +80,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
     }
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (_selectedService == null) {
       AppSnackbar.show(context, 'Please select a service', type: SnackbarType.error);
       return;
@@ -98,8 +99,8 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
 
     final providerName = _providerData?['displayName'] ?? 'Unknown';
     final visitFee = (_providerData?['visitFee'] as num?)?.toDouble() ?? 0.0;
+    final providerId = _providerData?['id'] ?? '';
 
-    final now = DateTime.now();
     final scheduledAt = DateTime(
       _selectedDate.year,
       _selectedDate.month,
@@ -107,52 +108,29 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
       _selectedSlot == _slots[0] ? 10 : _selectedSlot == _slots[1] ? 14 : 18,
     );
 
-    final providerPhone = _providerData?['phone'] as String? ?? '';
+    final svc = ref.read(dataServiceProvider);
+    final booking = await svc.createBooking(
+      customerId: user.id,
+      customerName: user.name,
+      providerId: providerId,
+      providerName: providerName,
+      providerPhoto: _providerData?['photoUrl'] as String?,
+      service: _selectedService!,
+      scheduledAt: scheduledAt,
+      addressText: _addressText,
+      addressLat: _selectedLocation.latitude,
+      addressLng: _selectedLocation.longitude,
+      scope: {'work': _scopeController.text.trim()},
+      notes: null,
+      visitFee: visitFee,
+    );
 
-    MockData.bookings.add({
-      'id': MockData.nextId,
-      'customerId': user.id,
-      'providerId': _providerData?['id'] ?? '',
-      'customerName': user.name,
-      'providerName': providerName,
-      'providerPhoto': _providerData?['photoUrl'],
-      'providerPhone': providerPhone,
-      'service': _selectedService,
-      'status': 'requested',
-      'scheduledAt': scheduledAt,
-      'address': {
-        'text': '123 Main Street, Lahore',
-        'lat': 31.5204,
-        'lng': 74.3587,
-      },
-      'scope': {'work': _scopeController.text.trim()},
-      'notes': null,
-      'visitFee': visitFee,
-      'workFee': null,
-      'totalFee': null,
-      'paymentMethod': 'cash',
-      'cancelledBy': null,
-      'cancelReason': null,
-      'statusHistory': [
-        {'status': 'requested', 'at': now, 'by': 'customer'},
-      ],
-      'createdAt': now,
-    });
-
-    MockData.notifications.add({
-      'id': MockData.nextId,
-      'type': 'booking',
-      'title': 'New Booking Request',
-      'body': '$providerName needs ${AppConstants.serviceCategoryLabels[_selectedService] ?? _selectedService} service',
-      'data': {'bookingId': MockData.bookings.last['id']},
-      'read': false,
-      'createdAt': now,
-    });
+    ref.invalidate(customerBookingsMapProvider);
+    ref.invalidate(providerBookingsMapProvider);
 
     AppSnackbar.show(context, 'Booking request submitted!', type: SnackbarType.success);
 
-    final newBookingId = MockData.bookings.last['id'];
-    context.go('/customer/booking/$newBookingId');
+    context.go('/customer/booking/${booking.id}');
   }
 
   @override

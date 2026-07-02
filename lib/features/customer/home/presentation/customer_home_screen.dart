@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/booking_card.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../services/firestore/data_providers.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../auth/domain/auth_user.dart';
 
@@ -30,7 +31,7 @@ class CustomerHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).user;
-    final bookings = ref.watch(mockBookingsProvider);
+    final bookings = ref.watch(customerBookingsMapProvider).valueOrNull ?? [];
     final customerId = user?.id ?? '';
 
     if (user == null) {

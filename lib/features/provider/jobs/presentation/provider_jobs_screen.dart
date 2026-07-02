@@ -10,8 +10,9 @@ import '../../../../core/widgets/booking_card.dart';
 import '../../../../core/widgets/booking_status_timeline.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../services/firestore/data_providers.dart';
+import '../../../../services/firestore/data_service.dart';
 import '../../../auth/providers/auth_provider.dart';
-import '../../../auth/providers/mock_data.dart';
 
 class ProviderJobsScreen extends ConsumerStatefulWidget {
   const ProviderJobsScreen({super.key});
@@ -186,24 +187,12 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                         AppButton(
                           label: 'Start Job',
                           icon: LucideIcons.play,
-                          onPressed: () {
-                            booking['status'] = 'in_progress';
-                            booking['statusHistory'].add({
-                              'status': 'in_progress',
-                              'at': DateTime.now(),
-                              'by': 'provider',
-                            });
-                            MockData.notifications.add({
-                              'id': MockData.nextId,
-                              'type': 'status',
-                              'title': 'Job Started',
-                              'body': '${booking['providerName']} has started the ${AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service']} work at your location',
-                              'data': {'bookingId': booking['id']},
-                              'read': false,
-                              'createdAt': DateTime.now(),
-                            });
-                            ref.invalidate(mockBookingsProvider);
-                            ref.invalidate(mockNotificationsProvider);
+                          onPressed: () async {
+                            final svc = ref.read(dataServiceProvider);
+                            await svc.updateBookingStatus(booking['id'] as String, 'in_progress');
+                            ref.invalidate(providerBookingsMapProvider);
+                            ref.invalidate(customerBookingsMapProvider);
+                            ref.invalidate(bookingByIdMapProvider(booking['id'] as String));
                             AppSnackbar.show(context, 'Job started', type: SnackbarType.success);
                             Navigator.pop(context);
                           },
@@ -213,24 +202,12 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                         AppButton(
                           label: 'Complete Job',
                           icon: LucideIcons.checkCircle,
-                          onPressed: () {
-                            booking['status'] = 'completed';
-                            booking['statusHistory'].add({
-                              'status': 'completed',
-                              'at': DateTime.now(),
-                              'by': 'provider',
-                            });
-                            MockData.notifications.add({
-                              'id': MockData.nextId,
-                              'type': 'status',
-                              'title': 'Job Completed',
-                              'body': '${booking['providerName']} has completed the ${AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service']} work. Please review and rate.',
-                              'data': {'bookingId': booking['id']},
-                              'read': false,
-                              'createdAt': DateTime.now(),
-                            });
-                            ref.invalidate(mockBookingsProvider);
-                            ref.invalidate(mockNotificationsProvider);
+                          onPressed: () async {
+                            final svc = ref.read(dataServiceProvider);
+                            await svc.updateBookingStatus(booking['id'] as String, 'completed');
+                            ref.invalidate(providerBookingsMapProvider);
+                            ref.invalidate(customerBookingsMapProvider);
+                            ref.invalidate(bookingByIdMapProvider(booking['id'] as String));
                             AppSnackbar.show(context, 'Job marked as completed', type: SnackbarType.success);
                             Navigator.pop(context);
                           },
@@ -248,15 +225,17 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                           AppButton(
                             label: 'Mark as Paid',
                             icon: LucideIcons.checkCircle,
-                            onPressed: () {
+                            onPressed: () async {
                               final fee = double.tryParse(_workFeeController.text);
                               if (fee == null || fee <= 0) {
                                 AppSnackbar.show(context, 'Please enter a valid fee amount', type: SnackbarType.error);
                                 return;
                               }
-                              booking['workFee'] = fee;
-                              booking['totalFee'] = (booking['visitFee'] as num).toDouble() + fee;
-                              ref.invalidate(mockBookingsProvider);
+                              final svc = ref.read(dataServiceProvider);
+                              await svc.updateBookingStatus(booking['id'] as String, 'completed', workFee: fee);
+                              ref.invalidate(providerBookingsMapProvider);
+                              ref.invalidate(customerBookingsMapProvider);
+                              ref.invalidate(bookingByIdMapProvider(booking['id'] as String));
                               AppSnackbar.show(context, 'Payment marked', type: SnackbarType.success);
                               Navigator.pop(context);
                             },
@@ -341,11 +320,9 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authProvider).user;
-    final userId = user?.id ?? '';
-    final allBookings = ref.watch(mockBookingsProvider);
+    final allBookings = ref.watch(providerBookingsMapProvider).valueOrNull ?? [];
 
-    final myBookings = allBookings.where((b) => b['providerId'] == userId).toList();
+    final myBookings = allBookings.toList();
     final statuses = _tabStatuses(_tabIndex);
     final filteredBookings = myBookings.where((b) => statuses.contains(b['status'])).toList();
 
@@ -377,59 +354,69 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
           ),
         ),
         Expanded(
-          child: filteredBookings.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppConstants.spacingXxl),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          _tabIndex == 0
-                              ? LucideIcons.inbox
-                              : _tabIndex == 4
-                                  ? LucideIcons.archive
-                                  : LucideIcons.briefcase,
-                          size: 48,
-                          color: AppColors.textMuted,
+          child: RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(providerBookingsMapProvider);
+            },
+            color: AppColors.accent,
+            child: filteredBookings.isEmpty
+                ? ListView(
+                    children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.4,
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _tabIndex == 0
+                                    ? LucideIcons.inbox
+                                    : _tabIndex == 4
+                                        ? LucideIcons.archive
+                                        : LucideIcons.briefcase,
+                                size: 48,
+                                color: AppColors.textMuted,
+                              ),
+                              const SizedBox(height: AppConstants.spacingLg),
+                              Text(
+                                'No ${_tabs[_tabIndex].toLowerCase()} jobs',
+                                style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: AppConstants.spacingLg),
-                        Text(
-                          'No ${_tabs[_tabIndex].toLowerCase()} jobs',
-                          style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingLg),
-                  itemCount: filteredBookings.length,
-                  itemBuilder: (context, index) {
-                    final booking = filteredBookings[index];
-                    final scheduled = booking['scheduledAt'] as DateTime;
-                    final visitFee = (booking['visitFee'] as num?)?.toDouble() ?? 0;
-                    final workFee = booking['workFee'] != null ? (booking['workFee'] as num).toDouble() : null;
-                    final totalFee = booking['totalFee'] != null ? (booking['totalFee'] as num).toDouble() : null;
-                    final serviceLabel = AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service'];
-
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: AppConstants.spacingMd),
-                      child: BookingCard(
-                        bookingId: booking['id'],
-                        service: serviceLabel,
-                        providerName: booking['customerName'] ?? '',
-                        providerPhoto: booking['providerPhoto'],
-                        status: booking['status'],
-                        scheduledAt: scheduled,
-                        visitFee: visitFee,
-                        workFee: workFee,
-                        totalFee: totalFee,
-                        onTap: () => _showBookingDetailSheet(booking),
                       ),
-                    );
-                  },
-                ),
+                    ],
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingLg),
+                    itemCount: filteredBookings.length,
+                    itemBuilder: (context, index) {
+                      final booking = filteredBookings[index];
+                      final scheduled = booking['scheduledAt'] as DateTime;
+                      final visitFee = (booking['visitFee'] as num?)?.toDouble() ?? 0;
+                      final workFee = booking['workFee'] != null ? (booking['workFee'] as num).toDouble() : null;
+                      final totalFee = booking['totalFee'] != null ? (booking['totalFee'] as num).toDouble() : null;
+                      final serviceLabel = AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service'];
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppConstants.spacingMd),
+                        child: BookingCard(
+                          bookingId: booking['id'],
+                          service: serviceLabel,
+                          providerName: booking['customerName'] ?? '',
+                          providerPhoto: booking['providerPhoto'],
+                          status: booking['status'],
+                          scheduledAt: scheduled,
+                          visitFee: visitFee,
+                          workFee: workFee,
+                          totalFee: totalFee,
+                          onTap: () => _showBookingDetailSheet(booking),
+                        ),
+                      );
+                    },
+                  ),
+          ),
         ),
       ],
     );

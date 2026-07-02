@@ -103,11 +103,26 @@ class MockDataService implements DataService {
   }
 
   @override
+  Stream<List<Booking>> watchBookingsForCustomer(String customerId) async* {
+    yield await getBookingsForCustomer(customerId);
+  }
+
+  @override
+  Stream<List<Booking>> watchBookingsForProvider(String providerId) async* {
+    yield await getBookingsForProvider(providerId);
+  }
+
+  @override
   Future<Booking?> getBookingById(String id) async {
     await Future.delayed(const Duration(milliseconds: 100));
     final data = MockData.bookings.where((b) => b['id'] == id).firstOrNull;
     if (data == null) return null;
     return _mapBooking(data);
+  }
+
+  @override
+  Stream<Booking?> watchBookingById(String id) async* {
+    yield await getBookingById(id);
   }
 
   @override

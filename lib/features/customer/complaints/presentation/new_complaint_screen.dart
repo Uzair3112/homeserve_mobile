@@ -7,8 +7,9 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../services/firestore/data_providers.dart';
+import '../../../../services/firestore/data_service.dart';
 import '../../../auth/providers/auth_provider.dart';
-import '../../../auth/providers/mock_data.dart';
 
 class NewComplaintScreen extends ConsumerStatefulWidget {
   const NewComplaintScreen({super.key});
@@ -33,7 +34,7 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
     setState(() => _photoCount = (_photoCount + 1) % 4);
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (_selectedBookingId == null) {
       AppSnackbar.show(context, 'Please select a booking', type: SnackbarType.error);
       return;
@@ -46,21 +47,17 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
     final user = ref.read(authProvider).user;
     if (user == null) return;
 
-    final bookings = ref.read(mockBookingsProvider);
+    final bookings = ref.read(customerBookingsMapProvider).valueOrNull ?? [];
     final booking = bookings.where((b) => b['id'] == _selectedBookingId).firstOrNull;
 
-    MockData.complaints.add({
-      'id': MockData.nextId,
-      'bookingId': _selectedBookingId,
-      'customerId': user.id,
-      'providerId': booking?['providerId'] ?? '',
-      'description': _descriptionController.text.trim(),
-      'attachments': List.generate(_photoCount, (i) => 'photo_$i'),
-      'status': 'open',
-      'adminNote': null,
-      'createdAt': DateTime.now(),
-      'resolvedAt': null,
-    });
+    final svc = ref.read(dataServiceProvider);
+    await svc.createComplaint(
+      bookingId: _selectedBookingId!,
+      customerId: user.id,
+      providerId: booking?['providerId'] ?? '',
+      description: _descriptionController.text.trim(),
+      attachments: List.generate(_photoCount, (i) => 'photo_$i'),
+    );
 
     AppSnackbar.show(context, 'Complaint filed successfully', type: SnackbarType.success);
     if (context.mounted) context.pop();
@@ -69,7 +66,7 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).user;
-    final bookings = ref.watch(mockBookingsProvider);
+    final bookings = ref.watch(customerBookingsMapProvider).valueOrNull ?? [];
     final customerId = user?.id ?? '';
 
     final completedBookings = bookings.where((b) =>

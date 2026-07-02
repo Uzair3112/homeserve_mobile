@@ -10,7 +10,7 @@ import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/customer/navigation/customer_shell.dart';
 import '../../features/customer/home/presentation/customer_home_screen.dart';
-import '../../features/customer/bookings/presentation/customer_bookings_screen.dart';
+import '../../features/customer/booking/presentation/customer_bookings_screen.dart';
 import '../../features/customer/discovery/presentation/discovery_screen.dart';
 import '../../features/customer/provider_profile/presentation/provider_profile_screen.dart';
 import '../../features/customer/booking/presentation/create_booking_screen.dart';

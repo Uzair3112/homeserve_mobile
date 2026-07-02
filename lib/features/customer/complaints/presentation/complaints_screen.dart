@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../services/firestore/data_providers.dart';
 import '../../../auth/providers/auth_provider.dart';
 
 class ComplaintsScreen extends ConsumerWidget {
@@ -20,7 +21,7 @@ class ComplaintsScreen extends ConsumerWidget {
     final filtered = complaints.where((c) => c['customerId'] == customerId).toList()
       ..sort((a, b) => (b['createdAt'] as DateTime).compareTo(a['createdAt'] as DateTime));
 
-    final bookings = ref.watch(mockBookingsProvider);
+    final bookings = ref.watch(customerBookingsMapProvider).valueOrNull ?? [];
 
     return Scaffold(
       appBar: AppBar(

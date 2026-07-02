@@ -7,6 +7,8 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../services/firestore/data_providers.dart';
+import '../../../../services/firestore/data_service.dart';
 import '../../../auth/providers/auth_provider.dart';
 
 class RequestsScreen extends ConsumerWidget {
@@ -14,12 +16,10 @@ class RequestsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authProvider).user;
-    final userId = user?.id ?? '';
-    final allBookings = ref.watch(mockBookingsProvider);
+    final allBookings = ref.watch(providerBookingsMapProvider).valueOrNull ?? [];
 
     final requests = allBookings
-        .where((b) => b['providerId'] == userId && b['status'] == 'requested')
+        .where((b) => b['status'] == 'requested')
         .toList()
       ..sort((a, b) => (b['scheduledAt'] as DateTime).compareTo(a['scheduledAt'] as DateTime));
 
@@ -90,14 +90,12 @@ class RequestsScreen extends ConsumerWidget {
                           Expanded(
                             child: AppButton(
                               label: 'Accept',
-                              onPressed: () {
-                                booking['status'] = 'confirmed';
-                                booking['statusHistory'].add({
-                                  'status': 'confirmed',
-                                  'at': DateTime.now(),
-                                  'by': 'provider',
-                                });
-                                ref.invalidate(mockBookingsProvider);
+                              onPressed: () async {
+                                final svc = ref.read(dataServiceProvider);
+                                await svc.updateBookingStatus(booking['id'] as String, 'confirmed');
+                                ref.invalidate(providerBookingsMapProvider);
+                                ref.invalidate(customerBookingsMapProvider);
+                                ref.invalidate(bookingByIdMapProvider(booking['id'] as String));
                                 AppSnackbar.show(context, 'Request accepted', type: SnackbarType.success);
                               },
                               variant: AppButtonVariant.primary,
@@ -108,14 +106,12 @@ class RequestsScreen extends ConsumerWidget {
                           Expanded(
                             child: AppButton(
                               label: 'Reject',
-                              onPressed: () {
-                                booking['status'] = 'rejected';
-                                booking['statusHistory'].add({
-                                  'status': 'rejected',
-                                  'at': DateTime.now(),
-                                  'by': 'provider',
-                                });
-                                ref.invalidate(mockBookingsProvider);
+                              onPressed: () async {
+                                final svc = ref.read(dataServiceProvider);
+                                await svc.updateBookingStatus(booking['id'] as String, 'rejected');
+                                ref.invalidate(providerBookingsMapProvider);
+                                ref.invalidate(customerBookingsMapProvider);
+                                ref.invalidate(bookingByIdMapProvider(booking['id'] as String));
                                 AppSnackbar.show(context, 'Request rejected', type: SnackbarType.warning);
                               },
                               variant: AppButtonVariant.outline,

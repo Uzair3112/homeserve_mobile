@@ -73,10 +73,38 @@ class FirebaseDataService implements DataService {
   }
 
   @override
+  Stream<List<Booking>> watchBookingsForCustomer(String customerId) {
+    return _firestore
+        .collection('bookings')
+        .where('customerId', isEqualTo: customerId)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => _docToBooking(doc)).toList());
+  }
+
+  @override
+  Stream<List<Booking>> watchBookingsForProvider(String providerId) {
+    return _firestore
+        .collection('bookings')
+        .where('providerId', isEqualTo: providerId)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => _docToBooking(doc)).toList());
+  }
+
+  @override
   Future<Booking?> getBookingById(String id) async {
     final doc = await _firestore.collection('bookings').doc(id).get();
     if (!doc.exists) return null;
     return _docToBooking(doc);
+  }
+
+  @override
+  Stream<Booking?> watchBookingById(String id) {
+    return _firestore.collection('bookings').doc(id).snapshots().map((doc) {
+      if (!doc.exists) return null;
+      return _docToBooking(doc);
+    });
   }
 
   @override
@@ -121,9 +149,9 @@ class FirebaseDataService implements DataService {
       'cancelledBy': null,
       'cancelReason': null,
       'statusHistory': [
-        {'status': 'requested', 'at': DateTime.now(), 'by': 'customer'}
+        {'status': 'requested', 'at': Timestamp.now(), 'by': 'customer'}
       ],
-      'createdAt': DateTime.now(),
+      'createdAt': Timestamp.now(),
     };
 
     await docRef.set(data);

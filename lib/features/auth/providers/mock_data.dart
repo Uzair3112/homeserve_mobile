@@ -1,8 +1,52 @@
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
+
 class MockData {
   MockData._();
 
+  static const _bookingsKey = 'mock_bookings';
+  static const _notificationsKey = 'mock_notifications';
+
   static int _idCounter = 0;
   static String get nextId => '${++_idCounter}';
+
+  static Future<void> loadFromPrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final bookingsJson = prefs.getString(_bookingsKey);
+      if (bookingsJson != null) {
+        final decoded = json.decode(bookingsJson) as List<dynamic>;
+        if (decoded.isNotEmpty) {
+          bookings.clear();
+          bookings.addAll(decoded.cast<Map<String, dynamic>>());
+        }
+      }
+
+      final notificationsJson = prefs.getString(_notificationsKey);
+      if (notificationsJson != null) {
+        final decoded = json.decode(notificationsJson) as List<dynamic>;
+        if (decoded.isNotEmpty) {
+          notifications.clear();
+          notifications.addAll(decoded.cast<Map<String, dynamic>>());
+        }
+      }
+    } catch (_) {}
+  }
+
+  static Future<void> saveBookings() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_bookingsKey, json.encode(bookings));
+    } catch (_) {}
+  }
+
+  static Future<void> saveNotifications() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_notificationsKey, json.encode(notifications));
+    } catch (_) {}
+  }
 
   static List<Map<String, dynamic>> users = [
     {
