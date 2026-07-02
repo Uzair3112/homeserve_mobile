@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:geolocator/geolocator.dart';
+import '../../core/utils/geo_utils.dart';
 import '../../features/auth/domain/auth_user.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/customer/booking/domain/booking.dart';
@@ -59,6 +61,35 @@ final allProvidersMapProvider = FutureProvider<List<Map<String, dynamic>>>((ref)
       'createdAt': p.createdAt,
     })
     .toList();
+});
+
+final currentLocationProvider = FutureProvider<Position?>((ref) async {
+  try {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) return null;
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+      return null;
+    }
+    return await Geolocator.getCurrentPosition();
+  } catch (_) {
+    return null;
+  }
+});
+
+final nearbyProvidersProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  final providers = await ref.watch(allProvidersMapProvider.future);
+  final location = await ref.watch(currentLocationProvider.future);
+  if (location == null) return providers;
+  const maxDistanceKm = 20;
+  return providers.where((p) {
+    final loc = p['location'] as Map<String, dynamic>?;
+    if (loc == null) return false;
+    final lat = (loc['lat'] as num).toDouble();
+    final lng = (loc['lng'] as num).toDouble();
+    final distance = calculateDistance(location.latitude, location.longitude, lat, lng);
+    return distance <= maxDistanceKm;
+  }).toList();
 });
 
 final providerByIdMapProvider = FutureProvider.family<Map<String, dynamic>?, String>((ref, id) async {

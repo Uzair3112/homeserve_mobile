@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/provider_card.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/utils/geo_utils.dart';
 import '../../../../services/firestore/data_providers.dart';
 
 enum SortOption { nearest, topRated, lowestFee }
@@ -21,7 +22,7 @@ class DiscoveryScreen extends ConsumerStatefulWidget {
 class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
   String? _selectedService;
   bool _isListView = true;
-  SortOption _sort = SortOption.topRated;
+  SortOption _sort = SortOption.nearest;
   GoogleMapController? _mapController;
   static const LatLng _defaultLocation = LatLng(31.5204, 74.3587);
 
@@ -33,7 +34,8 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final providersAsync = ref.watch(allProvidersMapProvider);
+    final providersAsync = ref.watch(nearbyProvidersProvider);
+    final locationAsync = ref.watch(currentLocationProvider);
 
     return providersAsync.when(
       data: (providers) {
@@ -43,10 +45,17 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
           return services.contains(_selectedService);
         }).toList();
 
+        final position = locationAsync.valueOrNull;
+        final userLatLng = position != null ? LatLng(position.latitude, position.longitude) : null;
         filtered.sort((a, b) {
           switch (_sort) {
             case SortOption.nearest:
-              return (a['serviceRadiusKm'] as num).compareTo(b['serviceRadiusKm'] as num);
+              final locA = a['location'] as Map<String, dynamic>?;
+              final locB = b['location'] as Map<String, dynamic>?;
+              if (userLatLng == null || locA == null || locB == null) return 0;
+              final distA = calculateDistance(userLatLng.latitude, userLatLng.longitude, (locA['lat'] as num).toDouble(), (locA['lng'] as num).toDouble());
+              final distB = calculateDistance(userLatLng.latitude, userLatLng.longitude, (locB['lat'] as num).toDouble(), (locB['lng'] as num).toDouble());
+              return distA.compareTo(distB);
             case SortOption.topRated:
               return (b['ratingAvg'] as num).compareTo(a['ratingAvg'] as num);
             case SortOption.lowestFee:
@@ -76,7 +85,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
                         title: 'No Providers Found',
                         description: 'Try selecting a different service.',
                       )
-                    : _isListView ? _buildListView(filtered) : _buildMapView(filtered),
+                    : _isListView ? _buildListView(filtered, userLatLng) : _buildMapView(filtered),
               ),
             ],
           ),
@@ -181,7 +190,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
     );
   }
 
-  Widget _buildListView(List<Map<String, dynamic>> providers) {
+  Widget _buildListView(List<Map<String, dynamic>> providers, LatLng? userLatLng) {
     return ListView.builder(
       padding: const EdgeInsets.all(AppConstants.spacingLg),
       itemCount: providers.length,
@@ -189,6 +198,16 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
         final p = providers[index];
         final services = (p['services'] as List<dynamic>).cast<String>();
         final primaryService = services.isNotEmpty ? services.first : '';
+        double distance = (p['serviceRadiusKm'] as num).toDouble();
+        if (userLatLng != null) {
+          final pLoc = p['location'] as Map<String, dynamic>?;
+          if (pLoc != null) {
+            distance = calculateDistance(
+              userLatLng.latitude, userLatLng.longitude,
+              (pLoc['lat'] as num).toDouble(), (pLoc['lng'] as num).toDouble(),
+            );
+          }
+        }
         return Padding(
           padding: const EdgeInsets.only(bottom: AppConstants.spacingMd),
           child: ProviderCard(
@@ -198,7 +217,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
             reviewCount: p['ratingCount'] as int,
             service: AppConstants.serviceCategoryLabels[primaryService] ?? primaryService,
             visitFee: (p['visitFee'] as num).toDouble(),
-            distance: (p['serviceRadiusKm'] as num).toDouble(),
+            distance: distance,
             isOnline: p['isOnline'] as bool,
             verified: p['status'] == 'verified',
             onView: () => context.push('/customer/provider-profile/${p['id']}'),

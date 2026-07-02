@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import '../../../core/utils/geo_utils.dart';
 import '../../../features/auth/domain/auth_user.dart';
 import '../../../features/customer/booking/domain/booking.dart';
 import '../../../features/customer/complaints/domain/complaint.dart';
@@ -43,7 +44,12 @@ class FirebaseDataService implements DataService {
         .collection('providers')
         .where('status', isEqualTo: 'verified')
         .get();
-    return snapshot.docs.map((doc) => _docToProvider(doc)).toList();
+    final providers = snapshot.docs.map((doc) => _docToProvider(doc));
+    return providers.where((p) {
+      final loc = p.location;
+      if (loc == null) return false;
+      return calculateDistance(lat, lng, loc.lat, loc.lng) <= radiusKm;
+    }).toList();
   }
 
   @override

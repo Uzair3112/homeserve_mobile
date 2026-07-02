@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/utils/geo_utils.dart';
 import '../../../features/customer/booking/domain/booking.dart';
 import '../../../features/customer/complaints/domain/complaint.dart';
 import '../../../features/customer/ratings/domain/rating.dart';
@@ -71,7 +72,14 @@ class MockDataService implements DataService {
   Future<List<ProviderProfile>> getProvidersNearLocation(double lat, double lng, double radiusKm) async {
     await Future.delayed(const Duration(milliseconds: 300));
     return MockData.providers
-        .where((p) => p['status'] == 'verified')
+        .where((p) {
+          if (p['status'] != 'verified') return false;
+          final loc = p['location'] as Map<String, dynamic>?;
+          if (loc == null) return false;
+          final pLat = (loc['lat'] as num).toDouble();
+          final pLng = (loc['lng'] as num).toDouble();
+          return calculateDistance(lat, lng, pLat, pLng) <= radiusKm;
+        })
         .map(_mapProvider)
         .toList();
   }
