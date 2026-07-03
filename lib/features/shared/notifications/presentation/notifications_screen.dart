@@ -5,8 +5,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/empty_state.dart';
-import '../../../auth/providers/auth_provider.dart';
-import '../../../auth/providers/mock_data.dart';
+import '../../../../services/firestore/data_providers.dart';
+import '../../../../features/auth/providers/auth_provider.dart';
+import '../domain/app_notification.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -30,136 +31,153 @@ class NotificationsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifications = ref.watch(mockNotificationsProvider);
-    final sorted = List<Map<String, dynamic>>.from(notifications)
-      ..sort((a, b) => (b['createdAt'] as DateTime).compareTo(a['createdAt'] as DateTime));
+    final notificationsAsync = ref.watch(userNotificationsProvider);
+    final user = ref.watch(authProvider).user;
 
-    final hasUnread = sorted.any((n) => n['read'] == false);
+    return notificationsAsync.when(
+      data: (notifications) {
+        final sorted = List<AppNotification>.from(notifications)
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Notifications'),
-        actions: [
-          if (hasUnread)
-            TextButton(
-              onPressed: () {
-                for (final n in MockData.notifications) {
-                  n['read'] = true;
-                }
-                ref.invalidate(mockNotificationsProvider);
-              },
-              child: const Text(
-                'Mark all as read',
-                style: TextStyle(color: AppColors.accent, fontSize: 13),
-              ),
-            ),
-        ],
-      ),
-      body: sorted.isEmpty
-          ? const EmptyState(
-              icon: LucideIcons.bell,
-              title: 'No Notifications Yet',
-              description: 'You\'ll see notifications about bookings and updates here.',
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.all(AppConstants.spacingLg),
-              itemCount: sorted.length,
-              separatorBuilder: (_, __) => const SizedBox(height: AppConstants.spacingSm),
-              itemBuilder: (context, index) {
-                final notif = sorted[index];
-                final type = notif['type'] as String? ?? 'info';
-                final title = notif['title'] as String? ?? '';
-                final body = notif['body'] as String? ?? '';
-                final read = notif['read'] as bool? ?? false;
-                final createdAt = notif['createdAt'] as DateTime;
-                final data = notif['data'] as Map<String, dynamic>?;
+        final hasUnread = sorted.any((n) => !n.read);
 
-                return GestureDetector(
-                  onTap: () {
-                    if (!read) {
-                      notif['read'] = true;
-                      ref.invalidate(mockNotificationsProvider);
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Notifications'),
+            actions: [
+              if (hasUnread)
+                TextButton(
+                  onPressed: () async {
+                    if (user == null) return;
+                    final svc = ref.read(dataServiceProvider);
+                    for (final n in sorted.where((n) => !n.read)) {
+                      await svc.markNotificationRead(user.id, n.id);
                     }
-                    if (data != null && data['bookingId'] != null) {
-                      context.push('/customer/booking/${data['bookingId']}');
-                    }
+                    ref.invalidate(userNotificationsProvider);
                   },
-                  child: Container(
-                    padding: const EdgeInsets.all(AppConstants.spacingMd),
-                    decoration: BoxDecoration(
-                      color: read ? AppColors.bgSecondary : AppColors.bgTertiary,
-                      borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-                      border: Border.all(
-                        color: read ? AppColors.border : AppColors.accent.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: read
-                                ? AppColors.bgTertiary
-                                : AppColors.accent.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-                          ),
-                          child: Icon(
-                            _iconForType(type),
-                            size: 20,
-                            color: read ? AppColors.textMuted : AppColors.accent,
+                  child: const Text(
+                    'Mark all as read',
+                    style: TextStyle(color: AppColors.accent, fontSize: 13),
+                  ),
+                ),
+            ],
+          ),
+          body: sorted.isEmpty
+              ? const EmptyState(
+                  icon: LucideIcons.bell,
+                  title: 'No Notifications Yet',
+                  description: 'You\'ll see notifications about bookings and updates here.',
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.all(AppConstants.spacingLg),
+                  itemCount: sorted.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: AppConstants.spacingSm),
+                  itemBuilder: (context, index) {
+                    final notif = sorted[index];
+                    final type = notif.type;
+                    final title = notif.title;
+                    final body = notif.body;
+                    final read = notif.read;
+                    final createdAt = notif.createdAt;
+                    final data = notif.data;
+
+                    return GestureDetector(
+                      onTap: () async {
+                        if (!read && user != null) {
+                          final svc = ref.read(dataServiceProvider);
+                          await svc.markNotificationRead(user.id, notif.id);
+                          ref.invalidate(userNotificationsProvider);
+                        }
+                        if (data != null && data['bookingId'] != null) {
+                          context.push('/customer/booking/${data['bookingId']}');
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(AppConstants.spacingMd),
+                        decoration: BoxDecoration(
+                          color: read ? AppColors.bgSecondary : AppColors.bgTertiary,
+                          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+                          border: Border.all(
+                            color: read ? AppColors.border : AppColors.accent.withValues(alpha: 0.3),
                           ),
                         ),
-                        const SizedBox(width: AppConstants.spacingMd),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: read
+                                    ? AppColors.bgTertiary
+                                    : AppColors.accent.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                              ),
+                              child: Icon(
+                                _iconForType(type),
+                                size: 20,
+                                color: read ? AppColors.textMuted : AppColors.accent,
+                              ),
+                            ),
+                            const SizedBox(width: AppConstants.spacingMd),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Expanded(
-                                    child: Text(
-                                      title,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: read ? FontWeight.w400 : FontWeight.w600,
-                                        color: read ? AppColors.textSecondary : AppColors.textPrimary,
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          title,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: read ? FontWeight.w400 : FontWeight.w600,
+                                            color: read ? AppColors.textSecondary : AppColors.textPrimary,
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                      if (!read)
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: const BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: AppColors.accent,
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                  if (!read)
-                                    Container(
-                                      width: 8,
-                                      height: 8,
-                                      decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: AppColors.accent,
-                                      ),
-                                    ),
+                                  const SizedBox(height: AppConstants.spacingXs),
+                                  Text(
+                                    body,
+                                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: AppConstants.spacingXs),
+                                  Text(
+                                    _timeAgo(createdAt),
+                                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                  ),
                                 ],
                               ),
-                              const SizedBox(height: AppConstants.spacingXs),
-                              Text(
-                                body,
-                                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: AppConstants.spacingXs),
-                              Text(
-                                _timeAgo(createdAt),
-                                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+                      ),
+                    );
+                  },
+                ),
+        );
+      },
+      loading: () => Scaffold(
+        appBar: AppBar(title: const Text('Notifications')),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+      error: (e, _) => Scaffold(
+        appBar: AppBar(title: const Text('Notifications')),
+        body: Center(child: Text('Failed to load notifications: $e')),
+      ),
     );
   }
 

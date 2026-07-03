@@ -63,7 +63,10 @@ class MockDataService implements DataService {
   Future<List<ProviderProfile>> getVerifiedProvidersByService(String service) async {
     await Future.delayed(const Duration(milliseconds: 300));
     return MockData.providers
-        .where((p) => p['status'] == 'verified' && (p['services'] as List).contains(service))
+        .where((p) =>
+            p['status'] == 'verified' &&
+            p['isOnline'] == true &&
+            (p['services'] as List).contains(service))
         .map(_mapProvider)
         .toList();
   }

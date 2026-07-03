@@ -4,22 +4,44 @@ import 'package:shared_preferences/shared_preferences.dart';
 class MockData {
   MockData._();
 
+  static const _usersKey = 'mock_users';
   static const _bookingsKey = 'mock_bookings';
   static const _notificationsKey = 'mock_notifications';
 
   static int _idCounter = 0;
   static String get nextId => '${++_idCounter}';
 
+  static Map<String, dynamic> _restoreDates(Map<String, dynamic> map) {
+    return map.map((k, v) {
+      if (v is String) {
+        try {
+          final dt = DateTime.tryParse(v);
+          if (dt != null) return MapEntry(k, dt);
+        } catch (_) {}
+      }
+      return MapEntry(k, v);
+    });
+  }
+
   static Future<void> loadFromPrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+
+      final usersJson = prefs.getString(_usersKey);
+      if (usersJson != null) {
+        final decoded = json.decode(usersJson) as List<dynamic>;
+        if (decoded.isNotEmpty) {
+          users.clear();
+          users.addAll(decoded.cast<Map<String, dynamic>>().map(_restoreDates));
+        }
+      }
 
       final bookingsJson = prefs.getString(_bookingsKey);
       if (bookingsJson != null) {
         final decoded = json.decode(bookingsJson) as List<dynamic>;
         if (decoded.isNotEmpty) {
           bookings.clear();
-          bookings.addAll(decoded.cast<Map<String, dynamic>>());
+          bookings.addAll(decoded.cast<Map<String, dynamic>>().map(_restoreDates));
         }
       }
 
@@ -28,23 +50,37 @@ class MockData {
         final decoded = json.decode(notificationsJson) as List<dynamic>;
         if (decoded.isNotEmpty) {
           notifications.clear();
-          notifications.addAll(decoded.cast<Map<String, dynamic>>());
+          notifications.addAll(decoded.cast<Map<String, dynamic>>().map(_restoreDates));
         }
       }
+    } catch (_) {}
+  }
+
+  static String _encodeWithDates(dynamic value) {
+    return json.encode(value, toEncodable: (obj) {
+      if (obj is DateTime) return obj.toIso8601String();
+      return obj;
+    });
+  }
+
+  static Future<void> saveUsers() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_usersKey, _encodeWithDates(users));
     } catch (_) {}
   }
 
   static Future<void> saveBookings() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_bookingsKey, json.encode(bookings));
+      await prefs.setString(_bookingsKey, _encodeWithDates(bookings));
     } catch (_) {}
   }
 
   static Future<void> saveNotifications() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_notificationsKey, json.encode(notifications));
+      await prefs.setString(_notificationsKey, _encodeWithDates(notifications));
     } catch (_) {}
   }
 

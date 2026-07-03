@@ -1,6 +1,10 @@
 class AppConstants {
   AppConstants._();
 
+  /// Use `--dart-define=USE_FIREBASE=false` to fall back to mock data.
+  /// Defaults to true (Firestore live data).
+  static const bool kUseFirebase = bool.fromEnvironment('USE_FIREBASE', defaultValue: true);
+
   static const double spacingXs = 4;
   static const double spacingSm = 8;
   static const double spacingMd = 12;

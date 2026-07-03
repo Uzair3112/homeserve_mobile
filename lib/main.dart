@@ -46,8 +46,6 @@ void main() async {
 
   await _requestLocationPermission();
 
-  await MockData.loadFromPrefs();
-
   try {
     if (kIsWeb) {
       await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -57,8 +55,9 @@ void main() async {
     await FirestoreSeeder.seedIfEmpty();
   } catch (e) {
     debugPrint('Firebase initialization skipped: $e');
-    debugPrint('App will use mock data as fallback');
   }
+
+  await MockData.loadFromPrefs();
 
   runApp(
     const ProviderScope(

@@ -1,7 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 import '../../../core/utils/geo_utils.dart';
-import '../../../features/auth/domain/auth_user.dart';
 import '../../../features/customer/booking/domain/booking.dart';
 import '../../../features/customer/complaints/domain/complaint.dart';
 import '../../../features/customer/ratings/domain/rating.dart';
@@ -34,6 +32,7 @@ class FirebaseDataService implements DataService {
         .collection('providers')
         .where('services', arrayContains: service)
         .where('status', isEqualTo: 'verified')
+        .where('isOnline', isEqualTo: true)
         .get();
     return snapshot.docs.map((doc) => _docToProvider(doc)).toList();
   }
@@ -43,6 +42,7 @@ class FirebaseDataService implements DataService {
     final snapshot = await _firestore
         .collection('providers')
         .where('status', isEqualTo: 'verified')
+        .where('isOnline', isEqualTo: true)
         .get();
     final providers = snapshot.docs.map((doc) => _docToProvider(doc));
     return providers.where((p) {
@@ -124,7 +124,6 @@ class FirebaseDataService implements DataService {
     required double visitFee,
   }) async {
     final docRef = _firestore.collection('bookings').doc();
-    final now = FieldValue.serverTimestamp();
 
     final data = {
       'customerId': customerId,
@@ -200,9 +199,7 @@ class FirebaseDataService implements DataService {
   @override
   Future<List<Rating>> getRatingsForProvider(String providerId) async {
     final snapshot = await _firestore
-        .collection('bookings')
-        .doc('__dummy__')
-        .collection('ratings')
+        .collectionGroup('ratings')
         .where('providerId', isEqualTo: providerId)
         .get();
     return snapshot.docs.map((doc) => _docToRating(doc)).toList();
@@ -218,13 +215,12 @@ class FirebaseDataService implements DataService {
     required int stars,
     String? review,
   }) async {
-    final docRef = _firestore
+    await _firestore
         .collection('bookings')
         .doc(bookingId)
         .collection('ratings')
-        .doc();
-
-    await docRef.set({
+        .doc()
+        .set({
       'customerId': customerId,
       'customerName': customerName,
       'providerId': providerId,
@@ -234,14 +230,15 @@ class FirebaseDataService implements DataService {
       'createdAt': FieldValue.serverTimestamp(),
     });
 
-    final ratings = await getRatingsForProvider(providerId);
-    final avg = ratings.isEmpty
-        ? stars.toDouble()
-        : (ratings.fold(0.0, (sum, r) => sum + r.stars) + stars) / (ratings.length + 1);
+    final providerDoc = await _firestore.collection('providers').doc(providerId).get();
+    final currentCount = (providerDoc.data()?['ratingCount'] as num?)?.toInt() ?? 0;
+    final currentAvg = (providerDoc.data()?['ratingAvg'] as num?)?.toDouble() ?? 0.0;
+    final newCount = currentCount + 1;
+    final newAvg = ((currentAvg * currentCount) + stars) / newCount;
 
     await _firestore.collection('providers').doc(providerId).update({
-      'ratingAvg': avg,
-      'ratingCount': ratings.length + 1,
+      'ratingAvg': newAvg,
+      'ratingCount': newCount,
     });
   }
 

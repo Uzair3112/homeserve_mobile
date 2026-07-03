@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../core/utils/geo_utils.dart';
-import '../../features/auth/domain/auth_user.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/customer/booking/domain/booking.dart';
 import '../../features/customer/complaints/domain/complaint.dart';
@@ -35,7 +34,7 @@ final providersListProvider = FutureProvider<List<ProviderProfile>>((ref) async 
 final allProvidersMapProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
   final svc = ref.watch(dataServiceProvider);
   final providers = await svc.getProviders();
-  return providers
+  return providers.where((p) => p.isOnline)
     .map((p) => <String, dynamic>{
       'id': p.id,
       'displayName': p.displayName,
@@ -97,7 +96,8 @@ final nearbyProvidersByServiceProvider = FutureProvider.family<List<Map<String, 
   final profiles = await svc.getVerifiedProvidersByService(service);
   final location = await ref.watch(currentLocationProvider.future);
 
-  final providers = profiles.map((p) => <String, dynamic>{
+  final online = profiles.where((p) => p.isOnline);
+  final providers = online.map((p) => <String, dynamic>{
     'id': p.id,
     'displayName': p.displayName,
     'photoUrl': p.photoUrl,

@@ -91,11 +91,8 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            '#${booking['id']}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textMuted, fontFamily: 'monospace'),
-                          ),
-                          StatusBadge(status: status),
+                        const Spacer(),
+                        StatusBadge(status: status),
                         ],
                       ),
                       const SizedBox(height: AppConstants.spacingLg),

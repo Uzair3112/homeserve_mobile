@@ -1,4 +1,3 @@
-import '../../features/auth/domain/auth_user.dart';
 import '../../features/customer/booking/domain/booking.dart';
 import '../../features/customer/complaints/domain/complaint.dart';
 import '../../features/customer/ratings/domain/rating.dart';

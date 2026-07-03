@@ -74,7 +74,13 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
     ).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('File Complaint')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(LucideIcons.arrowLeft),
+          onPressed: () => context.pop(),
+        ),
+        title: const Text('File Complaint'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppConstants.spacingLg),
         children: [
@@ -100,7 +106,7 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
             items: completedBookings.map<DropdownMenuItem<String>>((b) {
               return DropdownMenuItem<String>(
                 value: b['id'] as String,
-                child: Text('#${b['id']} - ${AppConstants.serviceCategoryLabels[b['service']] ?? b['service']}'),
+                child: Text(AppConstants.serviceCategoryLabels[b['service']] ?? b['service']),
               );
             }).toList(),
             onChanged: (v) => setState(() => _selectedBookingId = v),

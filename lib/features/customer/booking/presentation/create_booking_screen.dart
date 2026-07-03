@@ -139,7 +139,13 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
     final visitFee = (_providerData?['visitFee'] as num?)?.toDouble() ?? 0;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Create Booking')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(LucideIcons.arrowLeft),
+          onPressed: () => context.pop(),
+        ),
+        title: const Text('Create Booking'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppConstants.spacingLg),
         children: [

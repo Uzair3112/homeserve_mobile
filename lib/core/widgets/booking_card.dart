@@ -50,14 +50,7 @@ class BookingCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '#$bookingId',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textMuted,
-                    fontFamily: 'monospace',
-                  ),
-                ),
+                const SizedBox.shrink(),
                 StatusBadge(status: status),
               ],
             ),

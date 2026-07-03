@@ -49,6 +49,10 @@ class ProviderProfileScreen extends ConsumerWidget {
 
         return Scaffold(
           appBar: AppBar(
+            leading: IconButton(
+              icon: const Icon(LucideIcons.arrowLeft),
+              onPressed: () => context.pop(),
+            ),
             title: const Text('Provider Profile'),
           ),
           body: Column(

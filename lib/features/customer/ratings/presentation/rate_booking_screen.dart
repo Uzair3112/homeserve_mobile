@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -70,9 +71,10 @@ class _RateBookingScreenState extends ConsumerState<RateBookingScreen> {
       ref.invalidate(providerBookingsMapProvider);
       ref.invalidate(bookingByIdMapProvider(widget.bookingId));
       AppSnackbar.show(context, 'Rating submitted! Thank you.', type: SnackbarType.success);
-      if (context.mounted) context.pop();
+      if (context.mounted) context.go('/customer/home');
     } catch (e) {
       setState(() => _submitting = false);
+      debugPrint('RateBookingScreen._submit error: $e');
       AppSnackbar.show(context, 'Failed to submit rating. Please try again.', type: SnackbarType.error);
     }
   }
@@ -84,7 +86,13 @@ class _RateBookingScreenState extends ConsumerState<RateBookingScreen> {
 
     if (booking == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Rate & Review')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(LucideIcons.arrowLeft),
+          onPressed: () => context.pop(),
+        ),
+        title: const Text('Rate & Review'),
+      ),
         body: const EmptyState(
           icon: LucideIcons.fileX,
           title: 'Booking Not Found',

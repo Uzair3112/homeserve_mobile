@@ -58,21 +58,20 @@ class BookingDetailScreen extends ConsumerWidget {
     final steps = _buildStatusSteps(status, history);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Booking Details')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(LucideIcons.arrowLeft),
+          onPressed: () => context.pop(),
+        ),
+        title: const Text('Booking Details'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppConstants.spacingLg),
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '#${booking['id']}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textMuted,
-                  fontFamily: 'monospace',
-                ),
-              ),
+              const Spacer(),
               StatusBadge(status: status),
             ],
           ),

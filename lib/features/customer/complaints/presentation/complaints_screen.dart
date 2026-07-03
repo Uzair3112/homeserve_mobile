@@ -7,106 +7,123 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../services/firestore/data_providers.dart';
-import '../../../auth/providers/auth_provider.dart';
+import '../domain/complaint.dart';
 
 class ComplaintsScreen extends ConsumerWidget {
   const ComplaintsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authProvider).user;
-    final complaints = ref.watch(mockComplaintsProvider);
-    final customerId = user?.id ?? '';
-
-    final filtered = complaints.where((c) => c['customerId'] == customerId).toList()
-      ..sort((a, b) => (b['createdAt'] as DateTime).compareTo(a['createdAt'] as DateTime));
-
+    final complaintsAsync = ref.watch(customerComplaintsProvider);
     final bookings = ref.watch(customerBookingsMapProvider).valueOrNull ?? [];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Complaints'),
-        actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.plus),
-            onPressed: () => context.push('/customer/new-complaint'),
-          ),
-        ],
-      ),
-      body: filtered.isEmpty
-          ? const EmptyState(
-              icon: LucideIcons.messageSquareOff,
-              title: 'No Complaints',
-              description: 'You haven\'t filed any complaints yet.',
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(AppConstants.spacingLg),
-              itemCount: filtered.length,
-              itemBuilder: (context, index) {
-                final c = filtered[index];
-                final booking = bookings.where((b) => b['id'] == c['bookingId']).firstOrNull;
-                final desc = c['description'] as String? ?? '';
-                final preview = desc.length > 80 ? '${desc.substring(0, 80)}...' : desc;
-                final createdAt = c['createdAt'] as DateTime;
+    return complaintsAsync.when(
+      data: (complaints) {
+        final filtered = List<Complaint>.from(complaints)
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-                return Container(
-                  margin: const EdgeInsets.only(bottom: AppConstants.spacingMd),
+        final statusLabel = (ComplaintStatus s) {
+          switch (s) {
+            case ComplaintStatus.open: return 'open';
+            case ComplaintStatus.resolved: return 'resolved';
+            case ComplaintStatus.dismissed: return 'dismissed';
+          }
+        };
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Complaints'),
+            actions: [
+              IconButton(
+                icon: const Icon(LucideIcons.plus),
+                onPressed: () => context.push('/customer/new-complaint'),
+              ),
+            ],
+          ),
+          body: filtered.isEmpty
+              ? const EmptyState(
+                  icon: LucideIcons.messageSquareOff,
+                  title: 'No Complaints',
+                  description: 'You haven\'t filed any complaints yet.',
+                )
+              : ListView.builder(
                   padding: const EdgeInsets.all(AppConstants.spacingLg),
-                  decoration: BoxDecoration(
-                    color: AppColors.bgSecondary,
-                    borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  itemCount: filtered.length,
+                  itemBuilder: (context, index) {
+                    final c = filtered[index];
+                    final booking = bookings.where((b) => b['id'] == c.bookingId).firstOrNull;
+                    final preview = c.description.length > 80
+                        ? '${c.description.substring(0, 80)}...'
+                        : c.description;
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: AppConstants.spacingMd),
+                      padding: const EdgeInsets.all(AppConstants.spacingLg),
+                      decoration: BoxDecoration(
+                        color: AppColors.bgSecondary,
+                        borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: AppColors.bgTertiary,
-                              borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-                            ),
-                            child: Text(
-                              '#${c['bookingId']}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textMuted,
-                                fontFamily: 'monospace',
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: AppColors.bgTertiary,
+                                  borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                                ),
+                                child: Text(
+                                  'Booking',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textMuted,
+                                    fontFamily: 'monospace',
+                                  ),
+                                ),
                               ),
-                            ),
+                              StatusBadge(status: statusLabel(c.status)),
+                            ],
                           ),
-                          StatusBadge(status: c['status'] as String? ?? 'open'),
+                          const SizedBox(height: AppConstants.spacingSm),
+                          Text(
+                            preview,
+                            style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+                          ),
+                          const SizedBox(height: AppConstants.spacingSm),
+                          Text(
+                            '${c.createdAt.day}/${c.createdAt.month}/${c.createdAt.year}',
+                            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                          ),
+                          if (booking != null) ...[
+                            const SizedBox(height: AppConstants.spacingSm),
+                            Text(
+                              'Service: ${AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service']}',
+                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            ),
+                          ],
                         ],
                       ),
-                      const SizedBox(height: AppConstants.spacingSm),
-                      Text(
-                        preview,
-                        style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
-                      ),
-                      const SizedBox(height: AppConstants.spacingSm),
-                      Text(
-                        '${createdAt.day}/${createdAt.month}/${createdAt.year}',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-                      ),
-                      if (booking != null) ...[
-                        const SizedBox(height: AppConstants.spacingSm),
-                        Text(
-                          'Service: ${AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service']}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                        ),
-                      ],
-                    ],
-                  ),
-                );
-              },
-            ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.accent,
-        onPressed: () => context.push('/customer/new-complaint'),
-        child: const Icon(LucideIcons.plus, color: AppColors.bgPrimary),
+                    );
+                  },
+                ),
+          floatingActionButton: FloatingActionButton(
+            backgroundColor: AppColors.accent,
+            onPressed: () => context.push('/customer/new-complaint'),
+            child: const Icon(LucideIcons.plus, color: AppColors.bgPrimary),
+          ),
+        );
+      },
+      loading: () => Scaffold(
+        appBar: AppBar(title: const Text('Complaints')),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+      error: (e, _) => Scaffold(
+        appBar: AppBar(title: const Text('Complaints')),
+        body: Center(child: Text('Failed to load complaints: $e')),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -24,7 +25,13 @@ class RequestsScreen extends ConsumerWidget {
       ..sort((a, b) => (b['scheduledAt'] as DateTime).compareTo(a['scheduledAt'] as DateTime));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Incoming Requests')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(LucideIcons.arrowLeft),
+          onPressed: () => context.pop(),
+        ),
+        title: const Text('Incoming Requests'),
+      ),
       body: requests.isEmpty
           ? const EmptyState(
               icon: LucideIcons.inbox,

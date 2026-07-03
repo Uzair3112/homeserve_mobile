@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../services/firestore/data_providers.dart';
 import '../../../../services/firestore/data_service.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../customer/ratings/domain/rating.dart';
 
 class ProviderDashboardScreen extends ConsumerStatefulWidget {
   const ProviderDashboardScreen({super.key});
@@ -56,7 +57,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
     final userId = user?.id ?? '';
     final providerAsync = ref.watch(providerByIdMapProvider(userId));
     final allBookings = ref.watch(providerBookingsMapProvider).valueOrNull ?? [];
-    final allRatings = ref.watch(mockRatingsProvider);
+    final allRatingsAsync = ref.watch(providerRatingsProvider(userId));
 
     final providerData = providerAsync.valueOrNull;
 
@@ -74,8 +75,9 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
       return scheduled.month == now.month && scheduled.year == now.year;
     }).toList();
 
-    final myRatings = allRatings.where((r) => r['providerId'] == userId).toList()
-      ..sort((a, b) => (b['createdAt'] as DateTime).compareTo(a['createdAt'] as DateTime));
+    final allRatings = allRatingsAsync.valueOrNull ?? [];
+    final myRatings = List<Rating>.from(allRatings)
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     final recentRatings = myRatings.take(5).toList();
 
@@ -209,8 +211,8 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
 
   Widget _buildEarningsCard(List<Map<String, dynamic>> bookings) {
     final totalEarnings = bookings
-      .where((b) => b['status'] == 'completed' && b['totalFee'] != null)
-      .fold<double>(0, (sum, b) => sum + (b['totalFee'] as num).toDouble());
+      .where((b) => b['status'] == 'completed')
+      .fold<double>(0, (sum, b) => sum + ((b['visitFee'] as num?)?.toDouble() ?? 0));
 
     return Container(
       padding: const EdgeInsets.all(AppConstants.spacingLg),
@@ -424,9 +426,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
     );
   }
 
-  Widget _buildReviewCard(Map<String, dynamic> rating) {
-    final createdAt = rating['createdAt'] as DateTime;
-
+  Widget _buildReviewCard(Rating rating) {
     return Container(
       padding: const EdgeInsets.all(AppConstants.spacingLg),
       decoration: BoxDecoration(
@@ -447,22 +447,22 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
               const SizedBox(width: AppConstants.spacingSm),
               Expanded(
                 child: Text(
-                  rating['customerName'] ?? '',
+                  rating.customerName,
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                 ),
               ),
               Text(
-                '${createdAt.day}/${createdAt.month}/${createdAt.year}',
+                '${rating.createdAt.day}/${rating.createdAt.month}/${rating.createdAt.year}',
                 style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
               ),
             ],
           ),
           const SizedBox(height: AppConstants.spacingSm),
-          StarRating(rating: (rating['stars'] as num).toDouble(), size: 14),
-          if (rating['review'] != null) ...[
+          StarRating(rating: rating.stars.toDouble(), size: 14),
+          if (rating.review != null) ...[
             const SizedBox(height: AppConstants.spacingSm),
             Text(
-              rating['review'] as String,
+              rating.review!,
               style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
           ],

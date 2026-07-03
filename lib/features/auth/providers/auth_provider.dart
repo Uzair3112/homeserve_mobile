@@ -104,6 +104,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       'createdAt': DateTime.now(),
     };
     MockData.users.add(newUser);
+    await MockData.saveUsers();
 
     if (role == UserRole.provider) {
       MockData.providers.add({
