@@ -213,6 +213,27 @@ class MockDataService implements DataService {
   }
 
   @override
+  Future<Rating?> getRatingForBooking(String bookingId, String customerId) async {
+    await Future.delayed(const Duration(milliseconds: 100));
+    final match = MockData.ratings.cast<Map<String, dynamic>?>().firstWhere(
+      (r) => r != null && r['bookingId'] == bookingId && r['customerId'] == customerId,
+      orElse: () => null,
+    );
+    if (match == null) return null;
+    return Rating(
+      id: match['id'] as String,
+      bookingId: match['bookingId'] as String,
+      customerId: match['customerId'] as String,
+      customerName: match['customerName'] as String,
+      providerId: match['providerId'] as String,
+      providerName: match['providerName'] as String,
+      stars: match['stars'] as int,
+      review: match['review'] as String?,
+      createdAt: match['createdAt'] as DateTime,
+    );
+  }
+
+  @override
   Future<void> createRating({
     required String bookingId,
     required String customerId,
@@ -437,6 +458,25 @@ class MockDataService implements DataService {
       case 'cancelled': return BookingStatus.cancelled;
       default: return BookingStatus.requested;
     }
+  }
+
+  @override
+  Future<void> updateCustomerProfile(String userId, Map<String, dynamic> updates) async {
+    final index = MockData.users.indexWhere((u) => u['id'] == userId);
+    if (index != -1) {
+      MockData.users[index].addAll(updates);
+      await MockData.saveUsers();
+    }
+  }
+
+  @override
+  Future<void> deleteUserAccount(String userId, String role) async {
+    MockData.users.removeWhere((u) => u['id'] == userId);
+    if (role == 'provider') {
+      MockData.providers.removeWhere((p) => p['id'] == userId);
+    }
+    await MockData.saveUsers();
+    await _persistProviders();
   }
 
   ProviderStatus _parseProviderStatus(String s) {

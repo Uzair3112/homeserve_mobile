@@ -3,16 +3,73 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/app_snackbar.dart';
+import '../../../../services/firestore/data_providers.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../auth/domain/auth_user.dart';
 
-class CustomerProfileScreen extends ConsumerWidget {
+class CustomerProfileScreen extends ConsumerStatefulWidget {
   const CustomerProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CustomerProfileScreen> createState() => _CustomerProfileScreenState();
+}
+
+class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
+  bool _editing = false;
+  final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  void _startEditing(AuthUser user) {
+    _nameController.text = user.name;
+    _phoneController.text = user.phone;
+    setState(() => _editing = true);
+  }
+
+  Future<void> _saveProfile() async {
+    final name = _nameController.text.trim();
+    final phone = _phoneController.text.trim();
+    if (name.isEmpty) {
+      AppSnackbar.show(context, 'Name cannot be empty', type: SnackbarType.error);
+      return;
+    }
+    if (phone.length < 10) {
+      AppSnackbar.show(context, 'Please enter a valid phone number', type: SnackbarType.error);
+      return;
+    }
+
+    setState(() => _saving = true);
+    try {
+      final svc = ref.read(dataServiceProvider);
+      final user = ref.read(authProvider).user;
+      if (user == null) return;
+      await svc.updateCustomerProfile(user.id, {'name': name, 'phone': phone});
+      ref.invalidate(authProvider);
+      setState(() {
+        _editing = false;
+        _saving = false;
+      });
+      AppSnackbar.show(context, 'Profile updated', type: SnackbarType.success);
+    } catch (e) {
+      setState(() => _saving = false);
+      AppSnackbar.show(context, 'Failed to update profile', type: SnackbarType.error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final user = authState.user;
 
@@ -26,11 +83,47 @@ class CustomerProfileScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(AppConstants.spacingLg),
         children: [
           _buildUserHeader(user),
+          if (_editing) ...[
+            const SizedBox(height: AppConstants.spacingLg),
+            AppTextField(
+              label: 'Full Name',
+              controller: _nameController,
+            ),
+            const SizedBox(height: AppConstants.spacingMd),
+            AppTextField(
+              label: 'Phone Number',
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+            ),
+            const SizedBox(height: AppConstants.spacingMd),
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    label: 'Cancel',
+                    onPressed: () => setState(() => _editing = false),
+                    variant: AppButtonVariant.outline,
+                  ),
+                ),
+                const SizedBox(width: AppConstants.spacingMd),
+                Expanded(
+                  child: AppButton(
+                    label: 'Save',
+                    onPressed: _saveProfile,
+                    loading: _saving,
+                    variant: AppButtonVariant.primary,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: AppConstants.spacingXl),
-          _buildMenuTile(context, LucideIcons.pencil, 'Edit Profile', () {}),
+          _buildMenuTile(context, LucideIcons.pencil, 'Edit Profile', () => _startEditing(user)),
           _buildMenuTile(context, LucideIcons.mapPin, 'Saved Addresses', () {}),
           _buildMenuTile(context, LucideIcons.lock, 'Change Password', () {}),
           _buildMenuTile(context, LucideIcons.bell, 'Notification Preferences', () => context.push('/notifications')),
+          const SizedBox(height: AppConstants.spacingXl),
+          _buildThemeToggle(),
           const SizedBox(height: AppConstants.spacingXl),
           const Divider(color: AppColors.border),
           const SizedBox(height: AppConstants.spacingXl),
@@ -98,6 +191,34 @@ class CustomerProfileScreen extends ConsumerWidget {
     );
   }
 
+  Widget _buildThemeToggle() {
+    final themeMode = ref.watch(themeModeProvider);
+    final isDark = themeMode == ThemeMode.dark;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppConstants.spacingSm),
+      child: ListTile(
+        leading: Icon(isDark ? LucideIcons.moon : LucideIcons.sun, color: AppColors.textSecondary, size: 22),
+        title: Text(
+          isDark ? 'Dark Mode' : 'Light Mode',
+          style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
+        ),
+        trailing: Switch(
+          value: isDark,
+          onChanged: (_) {
+            ref.read(themeModeProvider.notifier).state =
+                isDark ? ThemeMode.light : ThemeMode.dark;
+          },
+          activeColor: AppColors.accent,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+        ),
+        tileColor: AppColors.bgSecondary,
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingLg, vertical: 2),
+      ),
+    );
+  }
+
   Widget _buildDangerZone(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppConstants.spacingLg),
@@ -146,9 +267,11 @@ class CustomerProfileScreen extends ConsumerWidget {
             child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
-              // placeholder - no actual deletion in mock mode
+              final svc = ref.read(dataServiceProvider);
+              final authNotifier = ref.read(authProvider.notifier);
+              await authNotifier.deleteAccount(svc);
             },
             child: const Text('Delete', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
           ),

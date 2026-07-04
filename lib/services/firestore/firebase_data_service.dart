@@ -206,6 +206,19 @@ class FirebaseDataService implements DataService {
   }
 
   @override
+  Future<Rating?> getRatingForBooking(String bookingId, String customerId) async {
+    final snapshot = await _firestore
+        .collection('bookings')
+        .doc(bookingId)
+        .collection('ratings')
+        .where('customerId', isEqualTo: customerId)
+        .limit(1)
+        .get();
+    if (snapshot.docs.isEmpty) return null;
+    return _docToRating(snapshot.docs.first);
+  }
+
+  @override
   Future<void> createRating({
     required String bookingId,
     required String customerId,
@@ -483,6 +496,20 @@ class FirebaseDataService implements DataService {
       case 'resolved': return ComplaintStatus.resolved;
       case 'dismissed': return ComplaintStatus.dismissed;
       default: return ComplaintStatus.open;
+    }
+  }
+
+  @override
+  Future<void> updateCustomerProfile(String userId, Map<String, dynamic> updates) async {
+    await _firestore.collection('users').doc(userId).update(updates);
+  }
+
+  @override
+  Future<void> deleteUserAccount(String userId, String role) async {
+    if (role == 'provider') {
+      await _firestore.collection('providers').doc(userId).delete();
+    } else {
+      await _firestore.collection('users').doc(userId).delete();
     }
   }
 

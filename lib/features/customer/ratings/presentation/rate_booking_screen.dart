@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../services/firestore/data_providers.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../ratings/domain/rating.dart';
 
 class RateBookingScreen extends ConsumerStatefulWidget {
   final String bookingId;
@@ -26,11 +27,36 @@ class _RateBookingScreenState extends ConsumerState<RateBookingScreen> {
   final _reviewController = TextEditingController();
   double _rating = 0;
   bool _submitting = false;
+  Rating? _existingRating;
+  bool _loadingExisting = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkExistingRating();
+  }
 
   @override
   void dispose() {
     _reviewController.dispose();
     super.dispose();
+  }
+
+  Future<void> _checkExistingRating() async {
+    final user = ref.read(authProvider).user;
+    if (user == null) return;
+    final svc = ref.read(dataServiceProvider);
+    final existing = await svc.getRatingForBooking(widget.bookingId, user.id);
+    if (mounted) {
+      setState(() {
+        _existingRating = existing;
+        _loadingExisting = false;
+        if (existing != null) {
+          _rating = existing.stars.toDouble();
+          _reviewController.text = existing.review ?? '';
+        }
+      });
+    }
   }
 
   Future<void> _submit() async {
@@ -45,6 +71,11 @@ class _RateBookingScreenState extends ConsumerState<RateBookingScreen> {
     final booking = ref.read(bookingByIdMapProvider(widget.bookingId)).valueOrNull;
     if (booking == null) {
       AppSnackbar.show(context, 'Booking not found', type: SnackbarType.error);
+      return;
+    }
+
+    if (_existingRating != null) {
+      AppSnackbar.show(context, 'You have already rated this booking', type: SnackbarType.warning);
       return;
     }
 
@@ -128,24 +159,39 @@ class _RateBookingScreenState extends ConsumerState<RateBookingScreen> {
                 style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppConstants.spacingXxl),
-              InteractiveStarRating(
-                initialRating: _rating,
-                onChanged: (v) => setState(() => _rating = v),
-              ),
-              const SizedBox(height: AppConstants.spacingXl),
-              AppTextField(
-                label: 'Write a review (optional)',
-                hint: 'Share your experience...',
-                controller: _reviewController,
-                maxLines: 4,
-              ),
-              const SizedBox(height: AppConstants.spacingXl),
-              AppButton(
-                label: 'Submit Rating',
-                onPressed: _submit,
-                loading: _submitting,
-                icon: LucideIcons.star,
-              ),
+              if (_loadingExisting)
+                const CircularProgressIndicator(color: AppColors.accent)
+              else ...[
+                if (_existingRating != null)
+                  StarRating(rating: _existingRating!.stars.toDouble(), size: 36)
+                else
+                  InteractiveStarRating(
+                    initialRating: _rating,
+                    onChanged: (v) => setState(() => _rating = v),
+                  ),
+                const SizedBox(height: AppConstants.spacingXl),
+                AppTextField(
+                  label: 'Write a review (optional)',
+                  hint: 'Share your experience...',
+                  controller: _reviewController,
+                  maxLines: 4,
+                  enabled: _existingRating == null,
+                ),
+                const SizedBox(height: AppConstants.spacingXl),
+                if (_existingRating != null)
+                  const Text(
+                    'You have already submitted a rating for this booking.',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                    textAlign: TextAlign.center,
+                  )
+                else
+                  AppButton(
+                    label: 'Submit Rating',
+                    onPressed: _submit,
+                    loading: _submitting,
+                    icon: LucideIcons.star,
+                  ),
+              ],
             ],
           ),
         ),

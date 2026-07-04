@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -179,12 +180,6 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
         return Scaffold(
           appBar: AppBar(
             title: const Text('Profile'),
-            actions: [
-              IconButton(
-                icon: const Icon(LucideIcons.bell),
-                onPressed: () => context.push('/notifications'),
-              ),
-            ],
           ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(AppConstants.spacingLg),
@@ -305,6 +300,8 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                   subtitle: '${profile?.verificationDocs.length ?? 0} document(s) uploaded',
                   onTap: () => AppSnackbar.show(context, 'Re-upload documents coming soon', type: SnackbarType.info),
                 ),
+                const SizedBox(height: AppConstants.spacingMd),
+                _buildThemeToggle(),
                 const SizedBox(height: AppConstants.spacingXl),
                 const Text(
                   'Service Radius',
@@ -343,6 +340,38 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                   variant: AppButtonVariant.primary,
                   loading: _isSaving,
                 ),
+                const SizedBox(height: AppConstants.spacingXl),
+                const Divider(color: AppColors.border),
+                const SizedBox(height: AppConstants.spacingMd),
+                Container(
+                  padding: const EdgeInsets.all(AppConstants.spacingLg),
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+                    border: Border.all(color: AppColors.error.withValues(alpha: 0.2)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Danger Zone',
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.error),
+                      ),
+                      const SizedBox(height: AppConstants.spacingSm),
+                      const Text(
+                        'Permanently delete your account and all associated data.',
+                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      ),
+                      const SizedBox(height: AppConstants.spacingMd),
+                      AppButton(
+                        label: 'Delete Account',
+                        variant: AppButtonVariant.destructive,
+                        onPressed: () => _showDeleteDialog(context),
+                        icon: LucideIcons.trash2,
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: AppConstants.spacingLg),
                 AppButton(
                   label: 'Sign Out',
@@ -359,6 +388,42 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
           ),
         );
       },
+    );
+  }
+
+  Widget _buildThemeToggle() {
+    final themeMode = ref.watch(themeModeProvider);
+    final isDark = themeMode == ThemeMode.dark;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppConstants.spacingSm),
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: AppColors.bgTertiary,
+            borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+          ),
+          child: Icon(isDark ? LucideIcons.moon : LucideIcons.sun, size: 20, color: AppColors.accent),
+        ),
+        title: Text(
+          isDark ? 'Dark Mode' : 'Light Mode',
+          style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
+        ),
+        subtitle: const Text(
+          'Toggle appearance',
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+        trailing: Switch(
+          value: isDark,
+          onChanged: (_) {
+            ref.read(themeModeProvider.notifier).state =
+                isDark ? ThemeMode.light : ThemeMode.dark;
+          },
+          activeColor: AppColors.accent,
+        ),
+      ),
     );
   }
 
@@ -383,6 +448,36 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
       subtitle: Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
       trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppColors.textMuted),
       onTap: onTap,
+    );
+  }
+
+  void _showDeleteDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.bgSecondary,
+        title: const Text('Delete Account', style: TextStyle(color: AppColors.textPrimary)),
+        content: const Text(
+          'Are you sure? This action cannot be undone.',
+          style: TextStyle(color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              final svc = ref.read(dataServiceProvider);
+              final authNotifier = ref.read(authProvider.notifier);
+              await authNotifier.deleteAccount(svc);
+              if (ctx.mounted) context.go('/auth/login');
+            },
+            child: const Text('Delete', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../services/auth/firebase_auth_service.dart';
+import '../../../services/firestore/data_service.dart';
 import '../domain/auth_user.dart';
 import 'mock_data.dart';
 
@@ -128,8 +130,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
         'serviceRadiusKm': 10,
         'location': null,
         'geohash': null,
-        'status': 'pending_verification',
-        'isOnline': false,
+        'status': 'verified',
+        'isOnline': true,
         'ratingAvg': 0.0,
         'ratingCount': 0,
         'cancelWindow': [],
@@ -171,6 +173,28 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
     await Future.delayed(const Duration(milliseconds: 500));
     state = const AuthState();
+  }
+
+  Future<void> deleteAccount(DataService dataService) async {
+    final currentUser = state.user;
+    if (currentUser == null) return;
+
+    final role = currentUser.role == UserRole.provider ? 'provider' : 'customer';
+
+    try {
+      await dataService.deleteUserAccount(currentUser.id, role);
+
+      if (_useFirebase) {
+        final firebaseUser = FirebaseAuth.instance.currentUser;
+        if (firebaseUser != null) {
+          await firebaseUser.delete();
+        }
+      }
+
+      state = const AuthState();
+    } catch (e) {
+      state = state.copyWith(error: 'Failed to delete account: $e');
+    }
   }
 
   void logout() {

@@ -21,7 +21,7 @@ class RegistrationScreen extends ConsumerStatefulWidget {
 
 class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
   int _step = 0;
-  final int _totalSteps = 7;
+  final int _totalSteps = 6;
 
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -40,8 +40,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
   final Map<String, TextEditingController> _closeTimeControllers = {};
 
   int _serviceRadius = 10;
-
-  final List<String> _verificationDocs = [];
 
   static const _dayLabels = {
     'mon': 'Monday', 'tue': 'Tuesday', 'wed': 'Wednesday',
@@ -121,8 +119,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         return true;
       case 5:
         return true;
-      case 6:
-        return true;
       default:
         return true;
     }
@@ -181,14 +177,14 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
           location: _latitude != null && _longitude != null
               ? ProviderLocation(lat: _latitude!, lng: _longitude!)
               : null,
-          status: ProviderStatus.pendingVerification,
+          status: ProviderStatus.verified,
           createdAt: DateTime.now(),
         ));
       }
 
       ref.invalidate(providerByIdProvider(user.id));
-      AppSnackbar.show(context, 'Application submitted!', type: SnackbarType.success);
-      if (mounted) context.go('/provider/pending');
+      AppSnackbar.show(context, 'Registration complete!', type: SnackbarType.success);
+      if (mounted) context.go('/provider/dashboard');
     } catch (e) {
       AppSnackbar.show(context, 'Failed to submit: $e', type: SnackbarType.error);
     }
@@ -262,8 +258,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         return _buildHoursStep();
       case 5:
         return _buildRadiusStep();
-      case 6:
-        return _buildDocsStep();
       default:
         return const SizedBox();
     }
@@ -333,13 +327,13 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
               color: AppColors.bgTertiary,
               borderRadius: BorderRadius.circular(AppConstants.radiusSm),
             ),
-            child: Row(
+            child: const Row(
               children: [
-                const Icon(LucideIcons.checkCircle, size: 18, color: AppColors.success),
-                const SizedBox(width: AppConstants.spacingSm),
+                Icon(LucideIcons.checkCircle, size: 18, color: AppColors.success),
+                SizedBox(width: AppConstants.spacingSm),
                 Text(
-                  'Lat: $_latitude, Lng: $_longitude',
-                  style: const TextStyle(color: AppColors.success, fontSize: 13),
+                  'Location permission granted',
+                  style: TextStyle(color: AppColors.success, fontSize: 13),
                 ),
               ],
             ),
@@ -653,96 +647,6 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildDocsStep() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Verification Documents',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-        ),
-        const SizedBox(height: AppConstants.spacingSm),
-        const Text(
-          'Upload your ID card and certification for verification.',
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: AppConstants.spacingXl),
-        _buildDocUploadButton(
-          icon: LucideIcons.idCard,
-          label: 'Upload ID Card',
-          onPressed: () {
-            setState(() => _verificationDocs.add('id_card_${DateTime.now().millisecondsSinceEpoch}.jpg'));
-            AppSnackbar.show(context, 'ID Card uploaded (mock)', type: SnackbarType.success);
-          },
-        ),
-        const SizedBox(height: AppConstants.spacingLg),
-        _buildDocUploadButton(
-          icon: LucideIcons.award,
-          label: 'Upload Certification',
-          onPressed: () {
-            setState(() => _verificationDocs.add('cert_${DateTime.now().millisecondsSinceEpoch}.pdf'));
-            AppSnackbar.show(context, 'Certification uploaded (mock)', type: SnackbarType.success);
-          },
-        ),
-        if (_verificationDocs.isNotEmpty) ...[
-          const SizedBox(height: AppConstants.spacingXl),
-          const Text(
-            'Uploaded Files:',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppConstants.spacingSm),
-          ..._verificationDocs.map((doc) => Container(
-            margin: const EdgeInsets.only(bottom: AppConstants.spacingSm),
-            padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingMd, vertical: AppConstants.spacingSm),
-            decoration: BoxDecoration(
-              color: AppColors.bgTertiary,
-              borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-            ),
-            child: Row(
-              children: [
-                const Icon(LucideIcons.file, size: 16, color: AppColors.success),
-                const SizedBox(width: AppConstants.spacingSm),
-                Expanded(
-                  child: Text(doc, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                ),
-                const Icon(LucideIcons.checkCircle, size: 16, color: AppColors.success),
-              ],
-            ),
-          )),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildDocUploadButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onPressed,
-  }) {
-    return GestureDetector(
-      onTap: onPressed,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppConstants.spacingXl),
-        decoration: BoxDecoration(
-          color: AppColors.bgTertiary,
-          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-          border: Border.all(color: AppColors.border, width: 2),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, size: 40, color: AppColors.textMuted),
-            const SizedBox(height: AppConstants.spacingMd),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

@@ -34,6 +34,7 @@ abstract class DataService {
   Future<void> updateBookingStatus(String bookingId, String status, {double? workFee, String? cancelledBy, String? cancelReason});
 
   Future<List<Rating>> getRatingsForProvider(String providerId);
+  Future<Rating?> getRatingForBooking(String bookingId, String customerId);
   Future<void> createRating({
     required String bookingId,
     required String customerId,
@@ -58,4 +59,6 @@ abstract class DataService {
 
   Future<void> updateProviderProfile(String providerId, Map<String, dynamic> updates);
   Future<void> createProviderProfile(ProviderProfile profile);
+  Future<void> updateCustomerProfile(String userId, Map<String, dynamic> updates);
+  Future<void> deleteUserAccount(String userId, String role);
 }

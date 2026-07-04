@@ -10,7 +10,6 @@ import '../../../../core/widgets/star_rating.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../services/firestore/data_providers.dart';
-import '../../../../services/firestore/data_service.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../customer/ratings/domain/rating.dart';
 
@@ -23,6 +22,23 @@ class ProviderDashboardScreen extends ConsumerStatefulWidget {
 
 class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScreen> {
   bool _isOnline = true;
+  bool _isOnlineInitialized = false;
+
+  void _syncOnlineStatus(Map<String, dynamic>? providerData) {
+    if (!_isOnlineInitialized && providerData != null && providerData.containsKey('isOnline')) {
+      _isOnline = providerData['isOnline'] as bool? ?? true;
+      _isOnlineInitialized = true;
+    }
+  }
+
+  Future<void> _toggleOnline(bool value) async {
+    setState(() => _isOnline = value);
+    final user = ref.read(authProvider).user;
+    if (user == null) return;
+    final svc = ref.read(dataServiceProvider);
+    await svc.updateProviderProfile(user.id, {'isOnline': value});
+  }
+
   String _greeting(String name) {
     final hour = DateTime.now().hour;
     final prefix = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
@@ -60,6 +76,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
     final allRatingsAsync = ref.watch(providerRatingsProvider(userId));
 
     final providerData = providerAsync.valueOrNull;
+    _syncOnlineStatus(providerData);
 
     final providerName = providerData?['displayName'] as String? ?? user?.name ?? '';
     final ratingAvg = (providerData?['ratingAvg'] as num?)?.toDouble() ?? 0;
@@ -93,16 +110,11 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
               const SizedBox(width: AppConstants.spacingSm),
               Switch(
                 value: _isOnline,
-                onChanged: (v) => setState(() => _isOnline = v),
+                onChanged: _toggleOnline,
                 activeColor: AppColors.success,
                 inactiveThumbColor: AppColors.textMuted,
               ),
             ],
-          ),
-          const SizedBox(width: AppConstants.spacingSm),
-          IconButton(
-            icon: const Icon(LucideIcons.bell),
-            onPressed: () => context.push('/notifications'),
           ),
         ],
       ),
