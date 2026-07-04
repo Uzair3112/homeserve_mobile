@@ -62,7 +62,7 @@ class BookingCard extends StatelessWidget {
                   backgroundColor: AppColors.bgTertiary,
                   backgroundImage: providerPhoto != null ? NetworkImage(providerPhoto!) : null,
                   child: providerPhoto == null
-                      ? const Icon(LucideIcons.user, color: AppColors.textMuted, size: 20)
+                      ? Icon(LucideIcons.user, color: AppColors.textMuted, size: 20)
                       : null,
                 ),
                 const SizedBox(width: AppConstants.spacingMd),
@@ -72,7 +72,7 @@ class BookingCard extends StatelessWidget {
                     children: [
                       Text(
                         providerName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
@@ -81,7 +81,7 @@ class BookingCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         service,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textSecondary,
                         ),
@@ -99,18 +99,18 @@ class BookingCard extends StatelessWidget {
                 _infoRow(LucideIcons.clock, formattedTime),
               ],
             ),
-            const Divider(color: AppColors.border, height: AppConstants.spacingXl),
+            Divider(color: AppColors.border, height: AppConstants.spacingXl),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   'Visit fee: Rs. ${visitFee.toStringAsFixed(0)}',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                 ),
                 if (totalFee != null)
                   Text(
                     'Total: Rs. ${totalFee!.toStringAsFixed(0)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.accent,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -119,7 +119,7 @@ class BookingCard extends StatelessWidget {
                 if (workFee != null && totalFee == null)
                   Text(
                     'Work fee: Rs. ${workFee!.toStringAsFixed(0)}',
-                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
                   ),
               ],
             ),
@@ -135,7 +135,7 @@ class BookingCard extends StatelessWidget {
       children: [
         Icon(icon, size: 14, color: AppColors.textMuted),
         const SizedBox(width: 4),
-        Text(text, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+        Text(text, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
       ],
     );
   }

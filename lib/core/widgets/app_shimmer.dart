@@ -92,7 +92,7 @@ class ShimmerProviderCard extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.bgSecondary,
                 shape: BoxShape.circle,
               ),

@@ -101,7 +101,7 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                           CircleAvatar(
                             radius: 24,
                             backgroundColor: AppColors.bgTertiary,
-                            child: const Icon(LucideIcons.user, size: 24, color: AppColors.textMuted),
+                            child: Icon(LucideIcons.user, size: 24, color: AppColors.textMuted),
                           ),
                           const SizedBox(width: AppConstants.spacingMd),
                           Column(
@@ -109,12 +109,12 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                             children: [
                               Text(
                                 booking['customerName'] ?? '',
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 serviceLabel,
-                                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                               ),
                             ],
                           ),
@@ -140,9 +140,9 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                         _detailRow(LucideIcons.messageSquare, booking['notes'] as String),
                       ],
                       const SizedBox(height: AppConstants.spacingLg),
-                      const Divider(color: AppColors.border),
+                      Divider(color: AppColors.border),
                       const SizedBox(height: AppConstants.spacingMd),
-                      const Text(
+                      Text(
                         'Status Timeline',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                       ),
@@ -272,10 +272,10 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Work Fee', style: TextStyle(color: AppColors.textSecondary)),
+                              Text('Work Fee', style: TextStyle(color: AppColors.textSecondary)),
                               Text(
                                 'Rs. ${booking['workFee']}',
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
                               ),
                             ],
                           ),
@@ -283,10 +283,10 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text('Total Fee', style: TextStyle(color: AppColors.textSecondary)),
+                              Text('Total Fee', style: TextStyle(color: AppColors.textSecondary)),
                               Text(
                                 'Rs. ${booking['totalFee']}',
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
                               ),
                             ],
                           ),
@@ -301,11 +301,11 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(LucideIcons.alertCircle, size: 16, color: AppColors.error),
+                              Icon(LucideIcons.alertCircle, size: 16, color: AppColors.error),
                               const SizedBox(width: AppConstants.spacingSm),
                               Text(
                                 status == 'rejected' ? 'This booking was rejected' : 'This booking was cancelled',
-                                style: const TextStyle(color: AppColors.error, fontSize: 13),
+                                style: TextStyle(color: AppColors.error, fontSize: 13),
                               ),
                             ],
                           ),
@@ -332,7 +332,7 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
         ),
       ],
@@ -367,7 +367,7 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Jobs Queue',
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
               ),
@@ -407,7 +407,7 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                               const SizedBox(height: AppConstants.spacingLg),
                               Text(
                                 'No ${_tabs[_tabIndex].toLowerCase()} jobs',
-                                style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
+                                style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
                               ),
                             ],
                           ),

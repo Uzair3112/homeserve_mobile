@@ -73,7 +73,7 @@ class BookingStatusTimeline extends StatelessWidget {
                       ? Container(
                           width: 10,
                           height: 10,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: AppColors.accent,
                           ),
@@ -107,7 +107,7 @@ class BookingStatusTimeline extends StatelessWidget {
                 if (step.timestamp != null)
                   Text(
                     _formatTimestamp(step.timestamp!),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textMuted,
                     ),

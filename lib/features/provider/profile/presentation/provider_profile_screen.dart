@@ -90,7 +90,7 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
         Set<String> temp = Set.from(_selectedServices);
         return AlertDialog(
           backgroundColor: AppColors.bgSecondary,
-          title: const Text('Select Services', style: TextStyle(color: AppColors.textPrimary)),
+          title: Text('Select Services', style: TextStyle(color: AppColors.textPrimary)),
           content: SingleChildScrollView(
             child: Wrap(
               spacing: AppConstants.spacingSm,
@@ -141,7 +141,7 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, null),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
+              child: Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
             ),
             AppButton(
               label: 'Done',
@@ -167,11 +167,11 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
     return providerAsync.when(
       loading: () => Scaffold(
         appBar: AppBar(title: const Text('Profile')),
-        body: const Center(child: CircularProgressIndicator(color: AppColors.accent)),
+        body: Center(child: CircularProgressIndicator(color: AppColors.accent)),
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(title: const Text('Profile')),
-        body: Center(child: Text('Error: $e', style: const TextStyle(color: AppColors.error))),
+        body: Center(child: Text('Error: $e', style: TextStyle(color: AppColors.error))),
       ),
       data: (profileData) {
         final profile = profileData;
@@ -198,7 +198,7 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                             CircleAvatar(
                               radius: 48,
                               backgroundColor: AppColors.bgTertiary,
-                              child: const Icon(LucideIcons.user, size: 48, color: AppColors.textMuted),
+                              child: Icon(LucideIcons.user, size: 48, color: AppColors.textMuted),
                             ),
                             Positioned(
                               bottom: 0,
@@ -210,7 +210,7 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                                   color: AppColors.accent,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.camera_alt, size: 16, color: AppColors.bgPrimary),
+                                child: Icon(Icons.camera_alt, size: 16, color: AppColors.bgPrimary),
                               ),
                             ),
                           ],
@@ -244,7 +244,7 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                   maxLines: 4,
                 ),
                 const SizedBox(height: AppConstants.spacingXl),
-                const Text(
+                Text(
                   'Services',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                 ),
@@ -256,9 +256,9 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                     ..._selectedServices.map((s) {
                       final label = AppConstants.serviceCategoryLabels[s] ?? s;
                       return Chip(
-                        label: Text(label, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13)),
+                        label: Text(label, style: TextStyle(color: AppColors.textPrimary, fontSize: 13)),
                         backgroundColor: AppColors.bgTertiary,
-                        deleteIcon: const Icon(LucideIcons.x, size: 14, color: AppColors.textMuted),
+                        deleteIcon: Icon(LucideIcons.x, size: 14, color: AppColors.textMuted),
                         onDeleted: () {
                           setState(() => _selectedServices.remove(s));
                         },
@@ -266,7 +266,7 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                       );
                     }),
                     ActionChip(
-                      label: const Text('+ Add', style: TextStyle(color: AppColors.accent, fontSize: 13)),
+                      label: Text('+ Add', style: TextStyle(color: AppColors.accent, fontSize: 13)),
                       onPressed: _showServicePicker,
                       backgroundColor: AppColors.bgTertiary,
                       side: BorderSide.none,
@@ -274,7 +274,7 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                   ],
                 ),
                 const SizedBox(height: AppConstants.spacingXl),
-                const Divider(color: AppColors.border),
+                Divider(color: AppColors.border),
                 const SizedBox(height: AppConstants.spacingMd),
                 _buildMenuItem(
                   icon: LucideIcons.clock,
@@ -303,14 +303,14 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                 const SizedBox(height: AppConstants.spacingMd),
                 _buildThemeToggle(),
                 const SizedBox(height: AppConstants.spacingXl),
-                const Text(
+                Text(
                   'Service Radius',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: AppConstants.spacingMd),
                 Row(
                   children: [
-                    const Text('5 km', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                    Text('5 km', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                     Expanded(
                       child: Slider(
                         value: _serviceRadius.toDouble(),
@@ -322,17 +322,17 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                         onChanged: (v) => setState(() => _serviceRadius = v.round()),
                       ),
                     ),
-                    const Text('20 km', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                    Text('20 km', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                   ],
                 ),
                 Center(
                   child: Text(
                     '$_serviceRadius km',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.accent),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.accent),
                   ),
                 ),
                 const SizedBox(height: AppConstants.spacingXl),
-                const Divider(color: AppColors.border),
+                Divider(color: AppColors.border),
                 const SizedBox(height: AppConstants.spacingMd),
                 AppButton(
                   label: 'Save Changes',
@@ -341,7 +341,7 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                   loading: _isSaving,
                 ),
                 const SizedBox(height: AppConstants.spacingXl),
-                const Divider(color: AppColors.border),
+                Divider(color: AppColors.border),
                 const SizedBox(height: AppConstants.spacingMd),
                 Container(
                   padding: const EdgeInsets.all(AppConstants.spacingLg),
@@ -353,12 +353,12 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Danger Zone',
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.error),
                       ),
                       const SizedBox(height: AppConstants.spacingSm),
-                      const Text(
+                      Text(
                         'Permanently delete your account and all associated data.',
                         style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                       ),
@@ -409,9 +409,9 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
         ),
         title: Text(
           isDark ? 'Dark Mode' : 'Light Mode',
-          style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
+          style: TextStyle(fontSize: 15, color: AppColors.textPrimary),
         ),
-        subtitle: const Text(
+        subtitle: Text(
           'Toggle appearance',
           style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
@@ -444,9 +444,9 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
         ),
         child: Icon(icon, size: 20, color: AppColors.accent),
       ),
-      title: Text(title, style: const TextStyle(color: AppColors.textPrimary, fontSize: 15)),
-      subtitle: Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-      trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppColors.textMuted),
+      title: Text(title, style: TextStyle(color: AppColors.textPrimary, fontSize: 15)),
+      subtitle: Text(subtitle, style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+      trailing: Icon(LucideIcons.chevronRight, size: 18, color: AppColors.textMuted),
       onTap: onTap,
     );
   }
@@ -456,15 +456,15 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.bgSecondary,
-        title: const Text('Delete Account', style: TextStyle(color: AppColors.textPrimary)),
-        content: const Text(
+        title: Text('Delete Account', style: TextStyle(color: AppColors.textPrimary)),
+        content: Text(
           'Are you sure? This action cannot be undone.',
           style: TextStyle(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
           ),
           TextButton(
             onPressed: () async {
@@ -474,7 +474,7 @@ class _ProviderProfileSettingsScreenState extends ConsumerState<ProviderProfileS
               await authNotifier.deleteAccount(svc);
               if (ctx.mounted) context.go('/auth/login');
             },
-            child: const Text('Delete', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+            child: Text('Delete', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
           ),
         ],
       ),

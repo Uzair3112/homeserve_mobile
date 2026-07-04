@@ -65,7 +65,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
+            colorScheme: ColorScheme.dark(
               primary: AppColors.accent,
               surface: AppColors.bgSecondary,
               onPrimary: AppColors.bgPrimary,
@@ -159,11 +159,11 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
               fillColor: AppColors.bgTertiary,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-                borderSide: const BorderSide(color: AppColors.border),
+                borderSide: BorderSide(color: AppColors.border),
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             ),
-            style: const TextStyle(color: AppColors.textPrimary),
+            style: TextStyle(color: AppColors.textPrimary),
             items: services.map((s) {
               return DropdownMenuItem(
                 value: s,
@@ -187,7 +187,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
               ),
               child: Text(
                 _getPromptForService(_selectedService!),
-                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
             ),
           ],
@@ -213,12 +213,12 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(LucideIcons.mapPin, size: 16, color: AppColors.accent),
+                    Icon(LucideIcons.mapPin, size: 16, color: AppColors.accent),
                     const SizedBox(width: AppConstants.spacingSm),
                     Expanded(
                       child: Text(
                         _addressText,
-                        style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+                        style: TextStyle(fontSize: 14, color: AppColors.textPrimary),
                       ),
                     ),
                   ],
@@ -273,14 +273,14 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(LucideIcons.calendar, size: 20, color: AppColors.accent),
+                  Icon(LucideIcons.calendar, size: 20, color: AppColors.accent),
                   const SizedBox(width: AppConstants.spacingMd),
                   Text(
                     '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
-                    style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 16, color: AppColors.textPrimary),
                   ),
                   const Spacer(),
-                  const Icon(LucideIcons.chevronDown, size: 18, color: AppColors.textMuted),
+                  Icon(LucideIcons.chevronDown, size: 18, color: AppColors.textMuted),
                 ],
               ),
             ),
@@ -330,7 +330,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
               children: [
                 Icon(LucideIcons.info, size: 20, color: AppColors.warning),
                 const SizedBox(width: AppConstants.spacingMd),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'You provide installation parts/materials; the provider brings tools only.',
                     style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
@@ -353,18 +353,18 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
             child: Column(
               children: [
                 _summaryRow('Service', _selectedService != null ? (AppConstants.serviceCategoryLabels[_selectedService] ?? _selectedService!) : 'Not selected'),
-                const Divider(color: AppColors.border, height: AppConstants.spacingXl),
+                Divider(color: AppColors.border, height: AppConstants.spacingXl),
                 _summaryRow('Visit Fee', visitFee > 0 ? 'Rs. ${visitFee.toStringAsFixed(0)}' : 'N/A'),
-                const Divider(color: AppColors.border, height: AppConstants.spacingXl),
+                Divider(color: AppColors.border, height: AppConstants.spacingXl),
                 _summaryRow('Work Fee', 'TBD on completion'),
-                const Divider(color: AppColors.border, height: AppConstants.spacingXl),
+                Divider(color: AppColors.border, height: AppConstants.spacingXl),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                    Text('Total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                     Text(
                       visitFee > 0 ? 'Rs. ${visitFee.toStringAsFixed(0)}' : 'N/A',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
                     ),
                   ],
                 ),
@@ -386,7 +386,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
   Widget _sectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
     );
   }
 
@@ -394,8 +394,8 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
-        Text(value, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+        Text(label, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+        Text(value, style: TextStyle(fontSize: 14, color: AppColors.textPrimary)),
       ],
     );
   }

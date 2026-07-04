@@ -220,12 +220,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
             children: [
               Text(
                 'Step $_step of $_totalSteps',
-                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
               const Spacer(),
               Text(
                 '${(_step / _totalSteps * 100).toInt()}%',
-                style: const TextStyle(fontSize: 13, color: AppColors.accent),
+                style: TextStyle(fontSize: 13, color: AppColors.accent),
               ),
             ],
           ),
@@ -235,7 +235,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
             child: LinearProgressIndicator(
               value: (_step + 1) / _totalSteps,
               backgroundColor: AppColors.bgTertiary,
-              valueColor: const AlwaysStoppedAnimation(AppColors.accent),
+              valueColor: AlwaysStoppedAnimation(AppColors.accent),
               minHeight: 6,
             ),
           ),
@@ -267,12 +267,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Location Permission',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
         const SizedBox(height: AppConstants.spacingSm),
-        const Text(
+        Text(
           'We need your location to show your service area to customers.',
           style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
@@ -287,7 +287,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                   color: AppColors.bgTertiary,
                   borderRadius: BorderRadius.circular(AppConstants.radiusLg),
                 ),
-                child: const Icon(LucideIcons.mapPin, size: 40, color: AppColors.accent),
+                child: Icon(LucideIcons.mapPin, size: 40, color: AppColors.accent),
               ),
               const SizedBox(height: AppConstants.spacingLg),
               AppButton(
@@ -327,7 +327,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
               color: AppColors.bgTertiary,
               borderRadius: BorderRadius.circular(AppConstants.radiusSm),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(LucideIcons.checkCircle, size: 18, color: AppColors.success),
                 SizedBox(width: AppConstants.spacingSm),
@@ -347,12 +347,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Profile Information',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
         const SizedBox(height: AppConstants.spacingSm),
-        const Text(
+        Text(
           'Your details will be shown to customers.',
           style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
@@ -384,12 +384,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Services Offered',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
         const SizedBox(height: AppConstants.spacingSm),
-        const Text(
+        Text(
           'Select the services you provide.',
           style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
@@ -449,12 +449,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Visit Fee',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
         const SizedBox(height: AppConstants.spacingSm),
-        const Text(
+        Text(
           'Set a single visit fee for all your services. Work charges are separate.',
           style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
@@ -468,9 +468,9 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
           ),
           child: Row(
             children: [
-              const Icon(LucideIcons.info, size: 18, color: AppColors.accent),
+              Icon(LucideIcons.info, size: 18, color: AppColors.accent),
               const SizedBox(width: AppConstants.spacingSm),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'This fee covers the visit. Additional work charges will be agreed with the customer.',
                   style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
@@ -493,7 +493,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
         const SizedBox(height: AppConstants.spacingLg),
         Text(
           'Selected services: ${_selectedServices.map((s) => AppConstants.serviceCategoryLabels[s] ?? s).join(', ')}',
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -503,12 +503,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Working Hours',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
         const SizedBox(height: AppConstants.spacingSm),
-        const Text(
+        Text(
           'Set your availability for each day of the week.',
           style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
@@ -531,7 +531,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                     ),
                     const Spacer(),
                     GestureDetector(
@@ -589,12 +589,12 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Service Radius',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
         const SizedBox(height: AppConstants.spacingSm),
-        const Text(
+        Text(
           'How far are you willing to travel for jobs?',
           style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
@@ -604,7 +604,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
             children: [
               Text(
                 '${_serviceRadius} km',
-                style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: AppColors.accent),
+                style: TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: AppColors.accent),
               ),
               const SizedBox(height: AppConstants.spacingXl),
               Slider(

@@ -46,7 +46,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.bgPrimary,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
       ),
@@ -57,7 +57,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Welcome Back',
                 style: TextStyle(
                   fontSize: 24,
@@ -66,7 +66,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
               SizedBox(height: AppConstants.spacingSm),
-              const Text(
+              Text(
                 'Sign in to continue',
                 style: TextStyle(
                   fontSize: 16,
@@ -94,10 +94,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                     onPressed: () => context.push('/auth/forgot-password'),
-                  child: const Text(
-                    'Forgot Password?',
-                    style: TextStyle(color: AppColors.accent),
-                  ),
+                    child: Text(
+                      'Forgot Password?',
+                      style: TextStyle(color: AppColors.accent),
+                    ),
                 ),
               ),
               SizedBox(height: AppConstants.spacingMd),
@@ -110,7 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 SizedBox(height: AppConstants.spacingSm),
                 Text(
                   authState.error!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.error,
                     fontSize: 14,
                   ),
@@ -120,15 +120,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               SizedBox(height: AppConstants.spacingXl),
               Row(
                 children: [
-                  const Expanded(child: Divider(color: AppColors.border)),
+                  Expanded(child: Divider(color: AppColors.border)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingLg),
                     child: Text(
                       'or',
-                      style: const TextStyle(color: AppColors.textMuted),
+                      style: TextStyle(color: AppColors.textMuted),
                     ),
                   ),
-                  const Expanded(child: Divider(color: AppColors.border)),
+                  Expanded(child: Divider(color: AppColors.border)),
                 ],
               ),
               SizedBox(height: AppConstants.spacingXl),
@@ -142,13 +142,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     "Don't have an account? ",
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                   TextButton(
                     onPressed: () => context.push('/auth/signup'),
-                    child: const Text(
+                    child: Text(
                       'Sign Up',
                       style: TextStyle(color: AppColors.accent),
                     ),

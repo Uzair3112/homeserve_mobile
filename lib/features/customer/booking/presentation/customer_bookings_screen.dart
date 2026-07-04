@@ -57,8 +57,8 @@ class _CustomerBookingsScreenState extends ConsumerState<CustomerBookingsScreen>
         const SizedBox(height: AppConstants.spacingMd),
         Expanded(
           child: bookingsAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.accent)),
-            error: (error, _) => Center(child: Text('Failed to load bookings: $error', style: const TextStyle(color: AppColors.error))),
+            loading: () => Center(child: CircularProgressIndicator(color: AppColors.accent)),
+            error: (error, _) => Center(child: Text('Failed to load bookings: $error', style: TextStyle(color: AppColors.error))),
             data: (_) => filtered.isEmpty
                 ? RefreshIndicator(
                     onRefresh: () async => ref.invalidate(customerBookingsMapProvider),

@@ -62,7 +62,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.bgPrimary,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
       ),
@@ -73,7 +73,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Create Account',
                 style: TextStyle(
                   fontSize: 24,
@@ -121,7 +121,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 validator: (v) => Validators.confirmPassword(v, _passwordController.text),
               ),
               SizedBox(height: AppConstants.spacingXl),
-              const Text(
+              Text(
                 'I want to',
                 style: TextStyle(
                   fontSize: 16,
@@ -163,7 +163,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 SizedBox(height: AppConstants.spacingSm),
                 Text(
                   authState.error!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.error,
                     fontSize: 14,
                   ),
@@ -174,13 +174,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     'Already have an account? ',
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                   TextButton(
                     onPressed: () => context.push('/auth/login'),
-                    child: const Text(
+                    child: Text(
                       'Sign In',
                       style: TextStyle(color: AppColors.accent),
                     ),
@@ -241,7 +241,7 @@ class _RoleCard extends StatelessWidget {
             SizedBox(height: AppConstants.spacingXs),
             Text(
               subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 color: AppColors.textMuted,
               ),

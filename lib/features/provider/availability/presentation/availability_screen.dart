@@ -110,8 +110,8 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
         title: const Text('Working Hours'),
       ),
       body: providerAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.accent)),
-        error: (e, _) => Center(child: Text('Error: $e', style: const TextStyle(color: AppColors.error))),
+        loading: () => Center(child: CircularProgressIndicator(color: AppColors.accent)),
+        error: (e, _) => Center(child: Text('Error: $e', style: TextStyle(color: AppColors.error))),
         data: (profile) {
           if (profile != null) {
             final whMap = profile.workingHours.map((k, v) => MapEntry(k, {
@@ -132,9 +132,9 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(LucideIcons.briefcase, size: 20, color: AppColors.accent),
+                    Icon(LucideIcons.briefcase, size: 20, color: AppColors.accent),
                     const SizedBox(width: AppConstants.spacingMd),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Available for new bookings',
                         style: TextStyle(fontSize: 15, color: AppColors.textPrimary),
@@ -167,7 +167,7 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
                         children: [
                           Text(
                             label,
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                           ),
                           const Spacer(),
                           GestureDetector(

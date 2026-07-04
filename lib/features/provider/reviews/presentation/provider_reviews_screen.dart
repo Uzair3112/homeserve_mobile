@@ -58,7 +58,7 @@ class ProviderReviewsScreen extends ConsumerWidget {
                             children: [
                               Text(
                                 ratingAvg.toStringAsFixed(1),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 42,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.accent,
@@ -68,7 +68,7 @@ class ProviderReviewsScreen extends ConsumerWidget {
                               const SizedBox(height: AppConstants.spacingXs),
                               Text(
                                 '$ratingCount reviews',
-                                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                               ),
                             ],
                           ),
@@ -87,7 +87,7 @@ class ProviderReviewsScreen extends ConsumerWidget {
                                         width: 30,
                                         child: Text(
                                           '$star ★',
-                                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                         ),
                                       ),
                                       const SizedBox(width: AppConstants.spacingSm),
@@ -97,7 +97,7 @@ class ProviderReviewsScreen extends ConsumerWidget {
                                           child: LinearProgressIndicator(
                                             value: fraction,
                                             backgroundColor: AppColors.bgTertiary,
-                                            valueColor: const AlwaysStoppedAnimation(AppColors.accent),
+                                            valueColor: AlwaysStoppedAnimation(AppColors.accent),
                                             minHeight: 6,
                                           ),
                                         ),
@@ -107,7 +107,7 @@ class ProviderReviewsScreen extends ConsumerWidget {
                                         width: 20,
                                         child: Text(
                                           '$count',
-                                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                         ),
                                       ),
                                     ],
@@ -136,18 +136,18 @@ class ProviderReviewsScreen extends ConsumerWidget {
                               CircleAvatar(
                                 radius: 16,
                                 backgroundColor: AppColors.bgTertiary,
-                                child: const Icon(LucideIcons.user, size: 16, color: AppColors.textMuted),
+                                child: Icon(LucideIcons.user, size: 16, color: AppColors.textMuted),
                               ),
                               const SizedBox(width: AppConstants.spacingSm),
                               Expanded(
                                 child: Text(
                                   rating.customerName,
-                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                                 ),
                               ),
                               Text(
                                 _formatDate(rating.createdAt),
-                                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                               ),
                             ],
                           ),
@@ -157,7 +157,7 @@ class ProviderReviewsScreen extends ConsumerWidget {
                             const SizedBox(height: AppConstants.spacingSm),
                             Text(
                               rating.review!,
-                              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+                              style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
                             ),
                           ],
                         ],

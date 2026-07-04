@@ -146,21 +146,21 @@ class _RateBookingScreenState extends ConsumerState<RateBookingScreen> {
               CircleAvatar(
                 radius: 36,
                 backgroundColor: AppColors.bgTertiary,
-                child: const Icon(LucideIcons.user, size: 36, color: AppColors.textMuted),
+                child: Icon(LucideIcons.user, size: 36, color: AppColors.textMuted),
               ),
               const SizedBox(height: AppConstants.spacingMd),
               Text(
                 providerName,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
               ),
               const SizedBox(height: AppConstants.spacingXs),
               Text(
                 serviceLabel,
-                style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppConstants.spacingXxl),
               if (_loadingExisting)
-                const CircularProgressIndicator(color: AppColors.accent)
+                CircularProgressIndicator(color: AppColors.accent)
               else ...[
                 if (_existingRating != null)
                   StarRating(rating: _existingRating!.stars.toDouble(), size: 36)
@@ -179,7 +179,7 @@ class _RateBookingScreenState extends ConsumerState<RateBookingScreen> {
                 ),
                 const SizedBox(height: AppConstants.spacingXl),
                 if (_existingRating != null)
-                  const Text(
+                  Text(
                     'You have already submitted a rating for this booking.',
                     style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                     textAlign: TextAlign.center,

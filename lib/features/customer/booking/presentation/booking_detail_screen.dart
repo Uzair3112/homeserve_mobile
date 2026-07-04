@@ -27,12 +27,12 @@ class BookingDetailScreen extends ConsumerWidget {
       data: (booking) => _buildContent(context, ref, booking),
       loading: () => Scaffold(
         appBar: AppBar(title: const Text('Booking Details')),
-        body: const Center(child: CircularProgressIndicator(color: AppColors.accent)),
+        body: Center(child: CircularProgressIndicator(color: AppColors.accent)),
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(title: const Text('Booking Details')),
         body: Center(
-          child: Text('Failed to load booking: $e', style: const TextStyle(color: AppColors.error)),
+          child: Text('Failed to load booking: $e', style: TextStyle(color: AppColors.error)),
         ),
       ),
     );
@@ -165,7 +165,7 @@ class BookingDetailScreen extends ConsumerWidget {
             backgroundColor: AppColors.bgTertiary,
             backgroundImage: booking['providerPhoto'] != null ? NetworkImage(booking['providerPhoto'] as String) : null,
             child: booking['providerPhoto'] == null
-                ? const Icon(LucideIcons.user, color: AppColors.textMuted, size: 24)
+                ? Icon(LucideIcons.user, color: AppColors.textMuted, size: 24)
                 : null,
           ),
           const SizedBox(width: AppConstants.spacingMd),
@@ -175,13 +175,13 @@ class BookingDetailScreen extends ConsumerWidget {
               children: [
                 Text(
                   booking['providerName'] ?? 'Unknown',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                 ),
                 if (showContact) ...[
                   const SizedBox(height: 2),
                   Text(
                     booking['providerPhone'] ?? '',
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                   ),
                 ],
               ],
@@ -207,16 +207,16 @@ class BookingDetailScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Location', style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+          Text('Location', style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
           const SizedBox(height: AppConstants.spacingSm),
           Row(
             children: [
-              const Icon(LucideIcons.mapPin, size: 16, color: AppColors.accent),
+              Icon(LucideIcons.mapPin, size: 16, color: AppColors.accent),
               const SizedBox(width: AppConstants.spacingSm),
               Expanded(
                 child: Text(
                   address['text'] as String? ?? '',
-                  style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: 14, color: AppColors.textPrimary),
                 ),
               ),
             ],
@@ -249,7 +249,7 @@ class BookingDetailScreen extends ConsumerWidget {
                       color: AppColors.bgTertiary,
                       borderRadius: BorderRadius.circular(AppConstants.radiusSm),
                     ),
-                    child: const Center(
+                    child:                     Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -281,17 +281,17 @@ class BookingDetailScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Schedule', style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+          Text('Schedule', style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
           const SizedBox(height: AppConstants.spacingSm),
           Row(
             children: [
-              const Icon(LucideIcons.calendar, size: 16, color: AppColors.textMuted),
+              Icon(LucideIcons.calendar, size: 16, color: AppColors.textMuted),
               const SizedBox(width: AppConstants.spacingSm),
-              Text(formattedDate, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+              Text(formattedDate, style: TextStyle(fontSize: 14, color: AppColors.textPrimary)),
               const SizedBox(width: AppConstants.spacingXl),
-              const Icon(LucideIcons.clock, size: 16, color: AppColors.textMuted),
+              Icon(LucideIcons.clock, size: 16, color: AppColors.textMuted),
               const SizedBox(width: AppConstants.spacingSm),
-              Text(formattedTime, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+              Text(formattedTime, style: TextStyle(fontSize: 14, color: AppColors.textPrimary)),
             ],
           ),
         ],
@@ -314,22 +314,22 @@ class BookingDetailScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Fees', style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+          Text('Fees', style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
           const SizedBox(height: AppConstants.spacingMd),
           _feeRow('Visit Fee', 'Rs. ${visitFee.toStringAsFixed(0)}'),
           if (workFee != null) ...[
-            const Divider(color: AppColors.border, height: AppConstants.spacingLg),
+            Divider(color: AppColors.border, height: AppConstants.spacingLg),
             _feeRow('Work Fee', 'Rs. ${workFee.toStringAsFixed(0)}'),
           ],
           if (totalFee != null) ...[
-            const Divider(color: AppColors.border, height: AppConstants.spacingLg),
+            Divider(color: AppColors.border, height: AppConstants.spacingLg),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                Text('Total', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                 Text(
                   'Rs. ${totalFee.toStringAsFixed(0)}',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
                 ),
               ],
             ),
@@ -343,8 +343,8 @@ class BookingDetailScreen extends ConsumerWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
-        Text(value, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+        Text(label, style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+        Text(value, style: TextStyle(fontSize: 14, color: AppColors.textPrimary)),
       ],
     );
   }
@@ -381,7 +381,7 @@ class BookingDetailScreen extends ConsumerWidget {
                   children: [
                     const Icon(LucideIcons.info, size: 20, color: Colors.indigo),
                     const SizedBox(width: AppConstants.spacingMd),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'The provider has marked the job as complete. Please confirm and rate their work.',
                         style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
@@ -428,15 +428,15 @@ class BookingDetailScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.bgSecondary,
-        title: const Text('Cancel Booking', style: TextStyle(color: AppColors.textPrimary)),
-        content: const Text(
+        title: Text('Cancel Booking', style: TextStyle(color: AppColors.textPrimary)),
+        content: Text(
           'Are you sure you want to cancel this booking?',
           style: TextStyle(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('No', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text('No', style: TextStyle(color: AppColors.textSecondary)),
           ),
           TextButton(
             onPressed: () async {
@@ -449,7 +449,7 @@ class BookingDetailScreen extends ConsumerWidget {
               Navigator.pop(ctx);
               AppSnackbar.show(context, 'Booking cancelled', type: SnackbarType.info);
             },
-            child: const Text('Yes, Cancel', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+            child: Text('Yes, Cancel', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -468,16 +468,16 @@ class BookingDetailScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+          Text(label, style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
           const SizedBox(height: AppConstants.spacingXs),
-          Text(value, style: const TextStyle(fontSize: 15, color: AppColors.textPrimary)),
+          Text(value, style: TextStyle(fontSize: 15, color: AppColors.textPrimary)),
         ],
       ),
     );
   }
 
   TextStyle _sectionStyle() {
-    return const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
+    return TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
   }
 }
 

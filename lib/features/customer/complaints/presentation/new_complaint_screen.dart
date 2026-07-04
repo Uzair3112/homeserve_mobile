@@ -84,7 +84,7 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppConstants.spacingLg),
         children: [
-          const Text(
+          Text(
             'Select Booking',
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
           ),
@@ -97,12 +97,12 @@ class _NewComplaintScreenState extends ConsumerState<NewComplaintScreen> {
               fillColor: AppColors.bgTertiary,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-                borderSide: const BorderSide(color: AppColors.border),
+                borderSide: BorderSide(color: AppColors.border),
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             ),
-            style: const TextStyle(color: AppColors.textPrimary),
-            hint: const Text('Select a completed booking', style: TextStyle(color: AppColors.textMuted)),
+            style: TextStyle(color: AppColors.textPrimary),
+            hint: Text('Select a completed booking', style: TextStyle(color: AppColors.textMuted)),
             items: completedBookings.map<DropdownMenuItem<String>>((b) {
               return DropdownMenuItem<String>(
                 value: b['id'] as String,

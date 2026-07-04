@@ -82,7 +82,7 @@ class ProviderProfileScreen extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const Scaffold(
+      loading: () => Scaffold(
         body: Center(
           child: CircularProgressIndicator(color: AppColors.accent),
         ),
@@ -92,7 +92,7 @@ class ProviderProfileScreen extends ConsumerWidget {
         body: Center(
           child: Text(
             'Failed to load provider: $e',
-            style: const TextStyle(color: AppColors.error),
+            style: TextStyle(color: AppColors.error),
           ),
         ),
       ),
@@ -107,7 +107,7 @@ class ProviderProfileScreen extends ConsumerWidget {
           backgroundColor: AppColors.bgTertiary,
           backgroundImage: provider['photoUrl'] != null ? NetworkImage(provider['photoUrl'] as String) : null,
           child: provider['photoUrl'] == null
-              ? const Icon(LucideIcons.user, size: 48, color: AppColors.textMuted)
+              ? Icon(LucideIcons.user, size: 48, color: AppColors.textMuted)
               : null,
         ),
         const SizedBox(height: AppConstants.spacingMd),
@@ -116,11 +116,11 @@ class ProviderProfileScreen extends ConsumerWidget {
           children: [
             Text(
               provider['displayName'] as String,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
             ),
             if (provider['status'] == 'verified') ...[
               const SizedBox(width: 8),
-              const Icon(LucideIcons.badgeCheck, size: 20, color: AppColors.accent),
+              Icon(LucideIcons.badgeCheck, size: 20, color: AppColors.accent),
             ],
           ],
         ),
@@ -138,7 +138,7 @@ class ProviderProfileScreen extends ConsumerWidget {
               ),
               child: Text(
                 AppConstants.serviceCategoryLabels[s] ?? s,
-                style: const TextStyle(fontSize: 12, color: AppColors.accent, fontWeight: FontWeight.w500),
+                style: TextStyle(fontSize: 12, color: AppColors.accent, fontWeight: FontWeight.w500),
               ),
             );
           }).toList(),
@@ -160,7 +160,7 @@ class ProviderProfileScreen extends ConsumerWidget {
         children: [
           Text(
             rating.toStringAsFixed(1),
-            style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: AppColors.accent),
+            style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: AppColors.accent),
           ),
           const SizedBox(width: AppConstants.spacingMd),
           Column(
@@ -170,7 +170,7 @@ class ProviderProfileScreen extends ConsumerWidget {
               const SizedBox(height: 4),
               Text(
                 '$count reviews',
-                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -195,7 +195,7 @@ class ProviderProfileScreen extends ConsumerWidget {
           ),
           child: Text(
             bio ?? 'No bio provided.',
-            style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.5),
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.5),
           ),
         ),
       ],
@@ -231,21 +231,21 @@ class ProviderProfileScreen extends ConsumerWidget {
                     ),
                     child: Text(
                       AppConstants.serviceCategoryLabels[s] ?? s,
-                      style: const TextStyle(fontSize: 12, color: AppColors.accent, fontWeight: FontWeight.w500),
+                      style: TextStyle(fontSize: 12, color: AppColors.accent, fontWeight: FontWeight.w500),
                     ),
                   );
                 }).toList(),
               ),
               const SizedBox(height: AppConstants.spacingMd),
-              const Divider(color: AppColors.border),
+              Divider(color: AppColors.border),
               const SizedBox(height: AppConstants.spacingMd),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Visit Fee', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                  Text('Visit Fee', style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                   Text(
                     visitFee > 0 ? 'Rs. ${visitFee.toStringAsFixed(0)}' : 'N/A',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.accent),
                   ),
                 ],
               ),
@@ -276,12 +276,12 @@ class ProviderProfileScreen extends ConsumerWidget {
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingLg, vertical: AppConstants.spacingMd),
                 decoration: BoxDecoration(
-                  border: _dayLabels.entries.last.key == entry.key ? null : const Border(bottom: BorderSide(color: AppColors.border)),
+                  border: _dayLabels.entries.last.key == entry.key ? null : Border(bottom: BorderSide(color: AppColors.border)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(entry.value, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+                    Text(entry.value, style: TextStyle(fontSize: 14, color: AppColors.textPrimary)),
                     Text(
                       time,
                       style: TextStyle(
@@ -303,11 +303,11 @@ class ProviderProfileScreen extends ConsumerWidget {
   Widget _buildServiceRadius(int radiusKm) {
     return Row(
       children: [
-        const Icon(LucideIcons.mapPin, size: 16, color: AppColors.textMuted),
+        Icon(LucideIcons.mapPin, size: 16, color: AppColors.textMuted),
         const SizedBox(width: AppConstants.spacingSm),
         Text(
           'Service Radius: $radiusKm km',
-          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -316,7 +316,7 @@ class ProviderProfileScreen extends ConsumerWidget {
   Widget _buildBottomBar(BuildContext context, Map<String, dynamic> provider, List<String> services) {
     return Container(
       padding: const EdgeInsets.fromLTRB(AppConstants.spacingLg, AppConstants.spacingMd, AppConstants.spacingLg, AppConstants.spacingXl),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.bgSecondary,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
@@ -331,7 +331,7 @@ class ProviderProfileScreen extends ConsumerWidget {
   Widget _sectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
     );
   }
 }

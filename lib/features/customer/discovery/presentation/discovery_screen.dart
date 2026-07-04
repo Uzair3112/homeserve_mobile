@@ -75,7 +75,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
             children: [
               _buildServiceChips(),
               _buildToolbar(),
-              const Divider(color: AppColors.border, height: 1),
+              Divider(color: AppColors.border, height: 1),
               Expanded(
                 child: filtered.isEmpty
                     ? const EmptyState(
@@ -89,7 +89,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
           ),
         );
       },
-      loading: () => const Scaffold(
+      loading: () => Scaffold(
         body: Center(
           child: CircularProgressIndicator(color: AppColors.accent),
         ),
@@ -98,7 +98,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
         body: Center(
           child: Text(
             'Failed to load providers: $e',
-            style: const TextStyle(color: AppColors.error),
+            style: TextStyle(color: AppColors.error),
           ),
         ),
       ),
@@ -173,7 +173,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
         child: DropdownButton<SortOption>(
           value: _sort,
           dropdownColor: AppColors.bgTertiary,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           isDense: true,
           items: const [
             DropdownMenuItem(value: SortOption.nearest, child: Text('Nearest')),

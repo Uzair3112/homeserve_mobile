@@ -58,10 +58,10 @@ class CustomerHomeScreen extends ConsumerWidget {
       children: [
         Text(
           _greeting(user),
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
         const SizedBox(height: AppConstants.spacingXs),
-        const Text(
+        Text(
           'What service do you need today?',
           style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
         ),
@@ -102,7 +102,7 @@ class CustomerHomeScreen extends ConsumerWidget {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
     );
   }
 
@@ -139,7 +139,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
                   ),
                 ),
               ],
@@ -173,7 +173,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                 color: AppColors.accent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(AppConstants.radiusSm),
               ),
-              child: const Icon(LucideIcons.clock, color: AppColors.accent, size: 24),
+              child: Icon(LucideIcons.clock, color: AppColors.accent, size: 24),
             ),
             const SizedBox(width: AppConstants.spacingMd),
             Expanded(
@@ -182,17 +182,17 @@ class CustomerHomeScreen extends ConsumerWidget {
                 children: [
                   Text(
                     booking['service'],
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${booking['providerName']} • ${booking['status'].toString().replaceAll('_', ' ')}',
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                   ),
                 ],
               ),
             ),
-            const Icon(LucideIcons.chevronRight, color: AppColors.textMuted, size: 20),
+            Icon(LucideIcons.chevronRight, color: AppColors.textMuted, size: 20),
           ],
         ),
       ),

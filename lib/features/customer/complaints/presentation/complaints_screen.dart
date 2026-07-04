@@ -78,7 +78,7 @@ class ComplaintsScreen extends ConsumerWidget {
                                 ),
                                 child: Text(
                                   'Booking',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.textMuted,
                                     fontFamily: 'monospace',
@@ -91,18 +91,18 @@ class ComplaintsScreen extends ConsumerWidget {
                           const SizedBox(height: AppConstants.spacingSm),
                           Text(
                             preview,
-                            style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
+                            style: TextStyle(fontSize: 14, color: AppColors.textPrimary),
                           ),
                           const SizedBox(height: AppConstants.spacingSm),
                           Text(
                             '${c.createdAt.day}/${c.createdAt.month}/${c.createdAt.year}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                            style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                           ),
                           if (booking != null) ...[
                             const SizedBox(height: AppConstants.spacingSm),
                             Text(
                               'Service: ${AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service']}',
-                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                             ),
                           ],
                         ],
@@ -113,7 +113,7 @@ class ComplaintsScreen extends ConsumerWidget {
           floatingActionButton: FloatingActionButton(
             backgroundColor: AppColors.accent,
             onPressed: () => context.push('/customer/new-complaint'),
-            child: const Icon(LucideIcons.plus, color: AppColors.bgPrimary),
+            child: Icon(LucideIcons.plus, color: AppColors.bgPrimary),
           ),
         );
       },

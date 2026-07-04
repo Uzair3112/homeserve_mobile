@@ -52,7 +52,7 @@ class ProviderCard extends StatelessWidget {
                 backgroundColor: AppColors.bgTertiary,
                 backgroundImage: photoUrl != null ? NetworkImage(photoUrl!) : null,
                 child: photoUrl == null
-                    ? const Icon(LucideIcons.user, color: AppColors.textMuted, size: 28)
+                    ? Icon(LucideIcons.user, color: AppColors.textMuted, size: 28)
                     : null,
               ),
               const SizedBox(width: AppConstants.spacingMd),
@@ -64,7 +64,7 @@ class ProviderCard extends StatelessWidget {
                       children: [
                         Text(
                           name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
@@ -72,7 +72,7 @@ class ProviderCard extends StatelessWidget {
                         ),
                         if (verified) ...[
                           const SizedBox(width: 6),
-                          const Icon(LucideIcons.badgeCheck, size: 16, color: AppColors.accent),
+                          Icon(LucideIcons.badgeCheck, size: 16, color: AppColors.accent),
                         ],
                       ],
                     ),
@@ -83,7 +83,7 @@ class ProviderCard extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           '$rating ($reviewCount)',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -102,11 +102,11 @@ class ProviderCard extends StatelessWidget {
               const Spacer(),
               Text(
                 'Rs. ${visitFee.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.accent,
-                ),
+      style: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+        color: AppColors.accent,
+      ),
               ),
             ],
           ),
@@ -141,7 +141,7 @@ class ProviderCard extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             text,
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -184,7 +184,7 @@ class AppSmallButton extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.accent,
             padding: const EdgeInsets.symmetric(vertical: 10),
-            side: const BorderSide(color: AppColors.accent),
+            side: BorderSide(color: AppColors.accent),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppConstants.radiusSm),
             ),

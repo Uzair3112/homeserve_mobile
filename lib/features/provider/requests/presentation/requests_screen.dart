@@ -61,7 +61,7 @@ class RequestsScreen extends ConsumerWidget {
                           CircleAvatar(
                             radius: 20,
                             backgroundColor: AppColors.bgTertiary,
-                            child: const Icon(LucideIcons.user, size: 20, color: AppColors.textMuted),
+                            child: Icon(LucideIcons.user, size: 20, color: AppColors.textMuted),
                           ),
                           const SizedBox(width: AppConstants.spacingMd),
                           Expanded(
@@ -70,12 +70,12 @@ class RequestsScreen extends ConsumerWidget {
                               children: [
                                 Text(
                                   booking['customerName'] ?? '',
-                                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   serviceLabel,
-                                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                                 ),
                               ],
                             ),
@@ -145,7 +145,7 @@ class RequestsScreen extends ConsumerWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               overflow: TextOverflow.ellipsis,
             ),
           ),

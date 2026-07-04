@@ -30,10 +30,10 @@ class PendingScreen extends ConsumerWidget {
                 color: AppColors.accent.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(LucideIcons.hourglass, size: 48, color: AppColors.accent),
+              child: Icon(LucideIcons.hourglass, size: 48, color: AppColors.accent),
             ),
             const SizedBox(height: AppConstants.spacingXl),
-            const Text(
+            Text(
               'Under Review',
               style: TextStyle(
                 fontSize: 24,
@@ -45,7 +45,7 @@ class PendingScreen extends ConsumerWidget {
             Text(
               'Your application is being reviewed. This typically takes 24-48 hours.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 color: AppColors.textSecondary,
                 height: 1.5,
@@ -82,7 +82,7 @@ class PendingScreen extends ConsumerWidget {
                 ref.read(authProvider.notifier).logout();
                 context.go('/auth/login');
               },
-              child: const Text(
+              child: Text(
                 'Logout',
                 style: TextStyle(color: AppColors.textMuted, fontSize: 14),
               ),
@@ -117,12 +117,12 @@ class PendingScreen extends ConsumerWidget {
               ),
             ),
             child: completed
-                ? const Icon(Icons.check, size: 16, color: AppColors.success)
+                ? Icon(Icons.check, size: 16, color: AppColors.success)
                 : highlighted
                     ? Container(
                         width: 10,
                         height: 10,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: AppColors.accent,
                         ),

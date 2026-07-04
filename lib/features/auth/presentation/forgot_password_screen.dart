@@ -40,7 +40,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.bgPrimary,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
       ),
@@ -57,7 +57,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Reset Password',
             style: TextStyle(
               fontSize: 24,
@@ -66,7 +66,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             ),
           ),
           SizedBox(height: AppConstants.spacingSm),
-          const Text(
+          Text(
             "Enter your email and we'll send you a reset link",
             style: TextStyle(
               fontSize: 16,
@@ -102,14 +102,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             color: AppColors.bgTertiary,
             borderRadius: BorderRadius.circular(AppConstants.radiusMd * 2),
           ),
-          child: const Icon(
+          child: Icon(
             LucideIcons.mail,
             size: 40,
             color: AppColors.accent,
           ),
         ),
         SizedBox(height: AppConstants.spacingXl),
-        const Text(
+        Text(
           'Check your email',
           style: TextStyle(
             fontSize: 24,
@@ -118,7 +118,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ),
         ),
         SizedBox(height: AppConstants.spacingSm),
-        const Text(
+        Text(
           'We have sent a password reset link to your email',
           style: TextStyle(
             fontSize: 16,

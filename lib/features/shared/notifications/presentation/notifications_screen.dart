@@ -55,7 +55,7 @@ class NotificationsScreen extends ConsumerWidget {
                     }
                     ref.invalidate(userNotificationsProvider);
                   },
-                  child: const Text(
+                  child: Text(
                     'Mark all as read',
                     style: TextStyle(color: AppColors.accent, fontSize: 13),
                   ),
@@ -140,7 +140,7 @@ class NotificationsScreen extends ConsumerWidget {
                                         Container(
                                           width: 8,
                                           height: 8,
-                                          decoration: const BoxDecoration(
+                                          decoration: BoxDecoration(
                                             shape: BoxShape.circle,
                                             color: AppColors.accent,
                                           ),
@@ -150,14 +150,14 @@ class NotificationsScreen extends ConsumerWidget {
                                   const SizedBox(height: AppConstants.spacingXs),
                                   Text(
                                     body,
-                                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   const SizedBox(height: AppConstants.spacingXs),
                                   Text(
                                     _timeAgo(createdAt),
-                                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                    style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                                   ),
                                 ],
                               ),

@@ -66,7 +66,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       await prefs.setBool('onboarding_completed', true);
                       if (context.mounted) context.go('/auth/login');
                     },
-                    child: const Text(
+                    child: Text(
                       'Skip',
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -155,7 +155,7 @@ class _OnboardingSlide extends StatelessWidget {
           SizedBox(height: AppConstants.spacingXl),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -165,7 +165,7 @@ class _OnboardingSlide extends StatelessWidget {
           SizedBox(height: AppConstants.spacingMd),
           Text(
             description,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               color: AppColors.textSecondary,
               height: 1.4,

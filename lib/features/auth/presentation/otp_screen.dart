@@ -75,7 +75,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.bgPrimary,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
       ),
@@ -86,7 +86,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Verify Phone',
                 style: TextStyle(
                   fontSize: 24,
@@ -97,7 +97,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               SizedBox(height: AppConstants.spacingSm),
               Text(
                 'Enter the 6-digit code sent to $phone',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   color: AppColors.textSecondary,
                 ),
@@ -114,7 +114,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       textAlign: TextAlign.center,
                       keyboardType: TextInputType.number,
                       maxLength: 1,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -125,15 +125,15 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                         fillColor: AppColors.bgTertiary,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-                          borderSide: const BorderSide(color: AppColors.border),
+                          borderSide: BorderSide(color: AppColors.border),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-                          borderSide: const BorderSide(color: AppColors.border),
+                          borderSide: BorderSide(color: AppColors.border),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppConstants.radiusSm),
-                          borderSide: const BorderSide(color: AppColors.accent, width: 2),
+                          borderSide: BorderSide(color: AppColors.accent, width: 2),
                         ),
                       ),
                       onChanged: (value) => _onChanged(value, index),
@@ -152,13 +152,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 child: _resendSeconds > 0
                     ? Text(
                         'Resend code in 00:${_resendSeconds.toString().padLeft(2, '0')}',
-                        style: const TextStyle(color: AppColors.textMuted),
+                        style: TextStyle(color: AppColors.textMuted),
                       )
                     : TextButton(
                         onPressed: () {
                           _startResendTimer();
                         },
-                        child: const Text(
+                        child: Text(
                           'Resend Code',
                           style: TextStyle(color: AppColors.accent),
                         ),

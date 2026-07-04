@@ -1,40 +1,44 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'theme_colors.dart';
 
 class AppTheme {
   AppTheme._();
 
   static ThemeData get darkTheme {
+    const p = AppColorsPalette.dark;
+    const c = ThemeColors.dark;
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: const Color(0xFF1A1A18),
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.accent,
-        surface: Color(0xFF222220),
-        error: AppColors.error,
+      scaffoldBackgroundColor: p.bgPrimary,
+      extensions: const [c],
+      colorScheme: ColorScheme.dark(
+        primary: c.accent,
+        surface: p.bgSecondary,
+        error: p.error,
       ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF222220),
+      appBarTheme: AppBarTheme(
+        backgroundColor: p.bgSecondary,
         elevation: 0,
         centerTitle: false,
-        iconTheme: IconThemeData(color: Color(0xFFFFFFFF)),
+        iconTheme: IconThemeData(color: p.textPrimary),
         titleTextStyle: TextStyle(
-          color: Color(0xFFFFFFFF),
+          color: p.textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Color(0xFF222220),
-        selectedItemColor: AppColors.accent,
-        unselectedItemColor: Color(0xFF6B6A64),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: p.bgSecondary,
+        selectedItemColor: c.accent,
+        unselectedItemColor: p.textMuted,
         type: BottomNavigationBarType.fixed,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: const Color(0xFF1A1A18),
+          backgroundColor: c.accent,
+          foregroundColor: c.onAccent,
           minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
@@ -45,40 +49,52 @@ class AppTheme {
           ),
         ),
       ),
+      cardTheme: CardThemeData(
+        color: p.bgTertiary,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: p.border),
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: p.border, thickness: 1),
     );
   }
 
   static ThemeData get lightTheme {
+    const p = AppColorsPalette.light;
+    const c = ThemeColors.light;
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      scaffoldBackgroundColor: const Color(0xFFFFFFFF),
-      colorScheme: const ColorScheme.light(
-        primary: AppColors.accent,
-        surface: Color(0xFFF8F8F8),
-        error: AppColors.error,
+      scaffoldBackgroundColor: p.bgPrimary,
+      extensions: const [c],
+      colorScheme: ColorScheme.light(
+        primary: c.accent,
+        surface: p.bgSecondary,
+        error: p.error,
       ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFFFFFFFF),
+      appBarTheme: AppBarTheme(
+        backgroundColor: p.bgPrimary,
         elevation: 0,
         centerTitle: false,
-        iconTheme: IconThemeData(color: Color(0xFF1A1A1A)),
+        iconTheme: IconThemeData(color: p.textPrimary),
         titleTextStyle: TextStyle(
-          color: Color(0xFF1A1A1A),
+          color: p.textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.bold,
         ),
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Color(0xFFFFFFFF),
-        selectedItemColor: AppColors.accent,
-        unselectedItemColor: Color(0xFF9E9E9E),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: p.bgPrimary,
+        selectedItemColor: c.accent,
+        unselectedItemColor: p.textMuted,
         type: BottomNavigationBarType.fixed,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: const Color(0xFFFFFFFF),
+          backgroundColor: c.accent,
+          foregroundColor: c.onAccent,
           minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
@@ -89,6 +105,15 @@ class AppTheme {
           ),
         ),
       ),
+      cardTheme: CardThemeData(
+        color: p.bgSecondary,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: p.border),
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: p.border, thickness: 1),
     );
   }
 }

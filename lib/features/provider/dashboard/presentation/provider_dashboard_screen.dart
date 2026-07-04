@@ -106,7 +106,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Available Now', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              Text('Available Now', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
               const SizedBox(width: AppConstants.spacingSm),
               Switch(
                 value: _isOnline,
@@ -126,7 +126,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
           children: [
             Text(
               _greeting(providerName),
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
             ),
             const SizedBox(height: AppConstants.spacingXs),
             Row(
@@ -214,7 +214,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -238,9 +238,9 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
         children: [
           Row(
             children: [
-              const Icon(LucideIcons.trendingUp, size: 20, color: AppColors.accent),
+              Icon(LucideIcons.trendingUp, size: 20, color: AppColors.accent),
               const SizedBox(width: AppConstants.spacingSm),
-              const Text(
+              Text(
                 'Earnings Summary',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
               ),
@@ -251,7 +251,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
             children: [
               Text(
                 'Rs. ${totalEarnings.toStringAsFixed(0)}',
-                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.accent),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppColors.accent),
               ),
               const Spacer(),
               Container(
@@ -260,7 +260,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
                   color: AppColors.success.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(AppConstants.radiusPill),
                 ),
-                child: const Text(
+                child: Text(
                   'Total Earned',
                   style: TextStyle(fontSize: 11, color: AppColors.success, fontWeight: FontWeight.w500),
                 ),
@@ -274,7 +274,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
               color: AppColors.bgTertiary,
               borderRadius: BorderRadius.circular(AppConstants.radiusSm),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 '7-day chart will appear here',
                 style: TextStyle(color: AppColors.textMuted, fontSize: 13),
@@ -293,7 +293,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
           ),
           const SizedBox(width: AppConstants.spacingSm),
           Container(
@@ -304,7 +304,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
             ),
             child: Text(
               '$count',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -335,12 +335,12 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
                   CircleAvatar(
                     radius: 18,
                     backgroundColor: AppColors.bgTertiary,
-                    child: const Icon(LucideIcons.user, size: 18, color: AppColors.textMuted),
+                    child: Icon(LucideIcons.user, size: 18, color: AppColors.textMuted),
                   ),
                   const SizedBox(width: AppConstants.spacingSm),
                   Text(
                     booking['customerName'] ?? '',
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                   ),
                 ],
               ),
@@ -403,12 +403,12 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
                   CircleAvatar(
                     radius: 18,
                     backgroundColor: AppColors.bgTertiary,
-                    child: const Icon(LucideIcons.user, size: 18, color: AppColors.textMuted),
+                    child: Icon(LucideIcons.user, size: 18, color: AppColors.textMuted),
                   ),
                   const SizedBox(width: AppConstants.spacingSm),
                   Text(
                     booking['customerName'] ?? '',
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                   ),
                 ],
               ),
@@ -425,11 +425,11 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
             children: [
               Text(
                 'Visit: Rs. ${visitFee.toStringAsFixed(0)}',
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
               TextButton(
                 onPressed: () => context.go('/provider/jobs'),
-                child: const Text('View Details', style: TextStyle(color: AppColors.accent, fontSize: 13)),
+                child: Text('View Details', style: TextStyle(color: AppColors.accent, fontSize: 13)),
               ),
             ],
           ),
@@ -454,18 +454,18 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
               CircleAvatar(
                 radius: 16,
                 backgroundColor: AppColors.bgTertiary,
-                child: const Icon(LucideIcons.user, size: 16, color: AppColors.textMuted),
+                child: Icon(LucideIcons.user, size: 16, color: AppColors.textMuted),
               ),
               const SizedBox(width: AppConstants.spacingSm),
               Expanded(
                 child: Text(
                   rating.customerName,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                 ),
               ),
               Text(
                 '${rating.createdAt.day}/${rating.createdAt.month}/${rating.createdAt.year}',
-                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
               ),
             ],
           ),
@@ -475,7 +475,7 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
             const SizedBox(height: AppConstants.spacingSm),
             Text(
               rating.review!,
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
           ],
         ],
@@ -491,8 +491,8 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              overflow: TextOverflow.ellipsis,
           ),
         ),
       ],

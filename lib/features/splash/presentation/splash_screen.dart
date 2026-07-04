@@ -52,13 +52,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.home_repair_service,
               size: 80,
               color: AppColors.accent,
             ),
             SizedBox(height: AppConstants.spacingLg),
-            const Text(
+            Text(
               'HomeServe',
               style: TextStyle(
                 fontSize: 32,
@@ -67,7 +67,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               ),
             ),
             SizedBox(height: AppConstants.spacingSm),
-            const Text(
+            Text(
               'On-Demand Home Services',
               style: TextStyle(
                 fontSize: 16,
@@ -75,7 +75,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               ),
             ),
             SizedBox(height: AppConstants.spacingXxl),
-            const SizedBox(
+            SizedBox(
               width: 24,
               height: 24,
               child: CircularProgressIndicator(

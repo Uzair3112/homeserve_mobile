@@ -87,7 +87,7 @@ class _InteractiveStarRatingState extends State<InteractiveStarRating> {
         const SizedBox(height: 8),
         Text(
           _rating == 0 ? 'Tap to rate' : '$_rating / 5',
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 14,
           ),

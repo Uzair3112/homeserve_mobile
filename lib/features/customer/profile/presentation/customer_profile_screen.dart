@@ -74,7 +74,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
     final user = authState.user;
 
     if (user == null) {
-      return const Center(child: Text('Not logged in', style: TextStyle(color: AppColors.textSecondary)));
+      return Center(child: Text('Not logged in', style: TextStyle(color: AppColors.textSecondary)));
     }
 
     return Scaffold(
@@ -125,7 +125,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
           const SizedBox(height: AppConstants.spacingXl),
           _buildThemeToggle(),
           const SizedBox(height: AppConstants.spacingXl),
-          const Divider(color: AppColors.border),
+          Divider(color: AppColors.border),
           const SizedBox(height: AppConstants.spacingXl),
           _buildDangerZone(context),
           const SizedBox(height: AppConstants.spacingXxl),
@@ -152,23 +152,23 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
           backgroundColor: AppColors.bgTertiary,
           backgroundImage: user.photoUrl != null ? NetworkImage(user.photoUrl!) : null,
           child: user.photoUrl == null
-              ? const Icon(LucideIcons.user, size: 48, color: AppColors.textMuted)
+              ? Icon(LucideIcons.user, size: 48, color: AppColors.textMuted)
               : null,
         ),
         const SizedBox(height: AppConstants.spacingMd),
         Text(
           user.name,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
         const SizedBox(height: AppConstants.spacingXs),
         Text(
           user.email,
-          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppConstants.spacingXs),
         Text(
           user.phone,
-          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -179,8 +179,8 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
       margin: const EdgeInsets.only(bottom: AppConstants.spacingSm),
       child: ListTile(
         leading: Icon(icon, color: AppColors.textSecondary, size: 22),
-        title: Text(label, style: const TextStyle(fontSize: 15, color: AppColors.textPrimary)),
-        trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppColors.textMuted),
+        title: Text(label, style: TextStyle(fontSize: 15, color: AppColors.textPrimary)),
+        trailing: Icon(LucideIcons.chevronRight, size: 18, color: AppColors.textMuted),
         onTap: onTap,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppConstants.radiusSm),
@@ -200,7 +200,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
         leading: Icon(isDark ? LucideIcons.moon : LucideIcons.sun, color: AppColors.textSecondary, size: 22),
         title: Text(
           isDark ? 'Dark Mode' : 'Light Mode',
-          style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
+          style: TextStyle(fontSize: 15, color: AppColors.textPrimary),
         ),
         trailing: Switch(
           value: isDark,
@@ -230,12 +230,12 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Danger Zone',
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.error),
           ),
           const SizedBox(height: AppConstants.spacingSm),
-          const Text(
+          Text(
             'Permanently delete your account and all associated data.',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
@@ -256,15 +256,15 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.bgSecondary,
-        title: const Text('Delete Account', style: TextStyle(color: AppColors.textPrimary)),
-        content: const Text(
+        title: Text('Delete Account', style: TextStyle(color: AppColors.textPrimary)),
+        content: Text(
           'Are you sure? This action cannot be undone.',
           style: TextStyle(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
           ),
           TextButton(
             onPressed: () async {
@@ -273,7 +273,7 @@ class _CustomerProfileScreenState extends ConsumerState<CustomerProfileScreen> {
               final authNotifier = ref.read(authProvider.notifier);
               await authNotifier.deleteAccount(svc);
             },
-            child: const Text('Delete', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+            child: Text('Delete', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
           ),
         ],
       ),

@@ -82,8 +82,8 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
         title: const Text('Pricing & Radius'),
       ),
       body: providerAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator(color: AppColors.accent)),
-        error: (e, _) => Center(child: Text('Error: $e', style: const TextStyle(color: AppColors.error))),
+        loading: () => Center(child: CircularProgressIndicator(color: AppColors.accent)),
+        error: (e, _) => Center(child: Text('Error: $e', style: TextStyle(color: AppColors.error))),
         data: (profile) {
           if (profile != null) _loadFromProfile(profile.visitFee);
           return ListView(
@@ -98,9 +98,9 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(LucideIcons.info, size: 18, color: AppColors.accent),
+                    Icon(LucideIcons.info, size: 18, color: AppColors.accent),
                     const SizedBox(width: AppConstants.spacingSm),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'One visit fee for all services. Work charges are set per job.',
                         style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
@@ -110,7 +110,7 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
                 ),
               ),
               const SizedBox(height: AppConstants.spacingXl),
-              const Text(
+              Text(
                 'Visit Fee (Rs.)',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
               ),
@@ -122,19 +122,19 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
                 controller: _visitFeeController,
               ),
               const SizedBox(height: AppConstants.spacingXl),
-              const Divider(color: AppColors.border),
+              Divider(color: AppColors.border),
               const SizedBox(height: AppConstants.spacingMd),
-              const Text(
+              Text(
                 'Service Radius',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
               ),
               const SizedBox(height: AppConstants.spacingMd),
               Text(
                 'Radius: ${profile?.serviceRadiusKm ?? 10} km',
-                style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppConstants.spacingSm),
-              const Text(
+              Text(
                 'Change radius from the Profile section.',
                 style: TextStyle(fontSize: 13, color: AppColors.textMuted),
               ),
