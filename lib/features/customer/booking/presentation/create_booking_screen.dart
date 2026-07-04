@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:geolocator/geolocator.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../services/firestore/data_providers.dart';
-import '../../../../services/firestore/data_service.dart';
 import '../../../auth/providers/auth_provider.dart';
 
 class CreateBookingScreen extends ConsumerStatefulWidget {
@@ -29,6 +29,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
   LatLng _selectedLocation = const LatLng(31.5204, 74.3587);
   String _addressText = '123 Main Street, Lahore';
   GoogleMapController? _mapController;
+  bool _loadingLocation = true;
 
   final _slots = ['Morning (8-12)', 'Afternoon (12-5)', 'Evening (5-9)'];
 
@@ -46,7 +47,36 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
           }
         });
       }
+      _detectCurrentLocation();
     });
+  }
+
+  Future<void> _detectCurrentLocation() async {
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        setState(() => _loadingLocation = false);
+        return;
+      }
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+        setState(() => _loadingLocation = false);
+        return;
+      }
+      final pos = await Geolocator.getCurrentPosition();
+      final loc = LatLng(pos.latitude, pos.longitude);
+      setState(() {
+        _selectedLocation = loc;
+        _addressText = '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
+        _loadingLocation = false;
+      });
+      _mapController?.animateCamera(CameraUpdate.newLatLngZoom(loc, 14));
+    } catch (_) {
+      setState(() => _loadingLocation = false);
+    }
   }
 
   @override
@@ -63,13 +93,20 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 60)),
       builder: (context, child) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: AppColors.accent,
-              surface: AppColors.bgSecondary,
-              onPrimary: AppColors.bgPrimary,
-            ),
+            colorScheme: isDark
+                ? ColorScheme.dark(
+                    primary: AppColors.accent,
+                    surface: AppColors.bgSecondary,
+                    onPrimary: AppColors.bgPrimary,
+                  )
+                : ColorScheme.light(
+                    primary: AppColors.accent,
+                    surface: AppColors.bgSecondary,
+                    onPrimary: AppColors.bgPrimary,
+                  ),
           ),
           child: child!,
         );
@@ -112,9 +149,11 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
     final booking = await svc.createBooking(
       customerId: user.id,
       customerName: user.name,
+      customerPhone: user.phone,
       providerId: providerId,
       providerName: providerName,
       providerPhoto: _providerData?['photoUrl'] as String?,
+      providerPhone: _providerData?['phone'] as String? ?? '',
       service: _selectedService!,
       scheduledAt: scheduledAt,
       addressText: _addressText,
@@ -130,7 +169,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
 
     AppSnackbar.show(context, 'Booking request submitted!', type: SnackbarType.success);
 
-    context.go('/customer/booking/${booking.id}');
+    context.push('/customer/booking/${booking.id}');
   }
 
   @override
@@ -216,11 +255,31 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
                     Icon(LucideIcons.mapPin, size: 16, color: AppColors.accent),
                     const SizedBox(width: AppConstants.spacingSm),
                     Expanded(
-                      child: Text(
-                        _addressText,
-                        style: TextStyle(fontSize: 14, color: AppColors.textPrimary),
-                      ),
+                      child: _loadingLocation
+                          ? Row(
+                              children: [
+                                SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent),
+                                ),
+                                const SizedBox(width: AppConstants.spacingSm),
+                                Text(
+                                  'Detecting your location...',
+                                  style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                                ),
+                              ],
+                            )
+                          : Text(
+                              _addressText,
+                              style: TextStyle(fontSize: 14, color: AppColors.textPrimary),
+                            ),
                     ),
+                    if (!_loadingLocation)
+                      GestureDetector(
+                        onTap: _detectCurrentLocation,
+                        child: Icon(LucideIcons.locateFixed, size: 18, color: AppColors.accent),
+                      ),
                   ],
                 ),
                 const SizedBox(height: AppConstants.spacingMd),
@@ -251,7 +310,7 @@ class _CreateBookingScreenState extends ConsumerState<CreateBookingScreen> {
                       },
                       myLocationEnabled: true,
                       myLocationButtonEnabled: true,
-                      style: _mapDarkStyle,
+                      style: Theme.of(context).brightness == Brightness.dark ? _mapDarkStyle : null,
                     ),
                   ),
                 ),

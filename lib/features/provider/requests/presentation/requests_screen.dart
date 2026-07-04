@@ -91,6 +91,10 @@ class RequestsScreen extends ConsumerWidget {
                         LucideIcons.clock,
                         '${scheduled.day}/${scheduled.month}/${scheduled.year} at ${scheduled.hour.toString().padLeft(2, '0')}:${scheduled.minute.toString().padLeft(2, '0')}',
                       ),
+                      if (booking['customerPhone'] != null && (booking['customerPhone'] as String).isNotEmpty) ...[
+                        const SizedBox(height: AppConstants.spacingSm),
+                        _infoRow(LucideIcons.phone, booking['customerPhone'] as String),
+                      ],
                       const SizedBox(height: AppConstants.spacingLg),
                       Row(
                         children: [

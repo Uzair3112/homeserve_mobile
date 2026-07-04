@@ -11,8 +11,6 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../services/firestore/data_providers.dart';
-import '../../../../services/firestore/data_service.dart';
-import '../../../auth/providers/auth_provider.dart';
 
 class BookingDetailScreen extends ConsumerWidget {
   final String bookingId;
@@ -96,7 +94,7 @@ class BookingDetailScreen extends ConsumerWidget {
           ],
           const SizedBox(height: AppConstants.spacingXl),
 
-          if (address != null) _buildLocationCard(address),
+          if (address != null) _buildLocationCard(context, address),
           const SizedBox(height: AppConstants.spacingXl),
 
           _buildScheduleSection(booking),
@@ -151,6 +149,7 @@ class BookingDetailScreen extends ConsumerWidget {
 
   Widget _buildProviderInfo(Map<String, dynamic> booking, String status) {
     final showContact = ['confirmed', 'in_progress', 'awaiting_confirmation', 'completed'].contains(status);
+    final providerPhone = booking['providerPhone'] as String?;
     return Container(
       padding: const EdgeInsets.all(AppConstants.spacingLg),
       decoration: BoxDecoration(
@@ -158,41 +157,58 @@ class BookingDetailScreen extends ConsumerWidget {
         borderRadius: BorderRadius.circular(AppConstants.radiusMd),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: AppColors.bgTertiary,
-            backgroundImage: booking['providerPhoto'] != null ? NetworkImage(booking['providerPhoto'] as String) : null,
-            child: booking['providerPhoto'] == null
-                ? Icon(LucideIcons.user, color: AppColors.textMuted, size: 24)
-                : null,
-          ),
-          const SizedBox(width: AppConstants.spacingMd),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  booking['providerName'] ?? 'Unknown',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.bgTertiary,
+                backgroundImage: booking['providerPhoto'] != null ? NetworkImage(booking['providerPhoto'] as String) : null,
+                child: booking['providerPhoto'] == null
+                    ? Icon(LucideIcons.user, color: AppColors.textMuted, size: 24)
+                    : null,
+              ),
+              const SizedBox(width: AppConstants.spacingMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      booking['providerName'] ?? 'Unknown',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                    ),
+                    Text(
+                      'Provider',
+                      style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                    ),
+                  ],
                 ),
-                if (showContact) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    booking['providerPhone'] ?? '',
-                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                  ),
-                ],
+              ),
+            ],
+          ),
+          if (showContact && providerPhone != null && providerPhone.isNotEmpty) ...[
+            const SizedBox(height: AppConstants.spacingMd),
+            Divider(color: AppColors.border, height: 1),
+            const SizedBox(height: AppConstants.spacingMd),
+            Row(
+              children: [
+                Icon(LucideIcons.phone, size: 16, color: AppColors.accent),
+                const SizedBox(width: AppConstants.spacingSm),
+                Text(
+                  providerPhone,
+                  style: TextStyle(fontSize: 15, color: AppColors.textPrimary, fontWeight: FontWeight.w500),
+                ),
               ],
             ),
-          ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildLocationCard(Map<String, dynamic> address) {
+  Widget _buildLocationCard(BuildContext context, Map<String, dynamic> address) {
     final lat = (address['lat'] as num?)?.toDouble();
     final lng = (address['lng'] as num?)?.toDouble();
     final hasCoords = lat != null && lng != null;
@@ -241,7 +257,7 @@ class BookingDetailScreen extends ConsumerWidget {
                       zoomControlsEnabled: false,
                       scrollGesturesEnabled: false,
                       zoomGesturesEnabled: false,
-                      style: _mapDarkStyle,
+                      style: Theme.of(context).brightness == Brightness.dark ? _mapDarkStyle : null,
                     ),
                   )
                 : Container(
@@ -352,20 +368,50 @@ class BookingDetailScreen extends ConsumerWidget {
   Widget _buildActionButtons(BuildContext context, WidgetRef ref, Map<String, dynamic> booking, String status) {
     return Column(
       children: [
+        if (status == 'confirmed' || status == 'in_progress') ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppConstants.spacingLg),
+            decoration: BoxDecoration(
+              color: AppColors.bgSecondary,
+              borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+              border: Border.all(color: AppColors.accent.withValues(alpha: 0.2)),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Icon(LucideIcons.phone, size: 16, color: AppColors.accent),
+                    const SizedBox(width: AppConstants.spacingSm),
+                    Text(
+                      'Provider Contact',
+                      style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppConstants.spacingSm),
+                Text(
+                  booking['providerName'] as String? ?? 'Provider',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                ),
+                if (booking['providerPhone'] != null && (booking['providerPhone'] as String).isNotEmpty) ...[
+                  const SizedBox(height: AppConstants.spacingXs),
+                  Text(
+                    booking['providerPhone'] as String,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.accent),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: AppConstants.spacingLg),
+        ],
         if (status == 'requested' || status == 'confirmed')
           AppButton(
             label: 'Cancel Booking',
             variant: AppButtonVariant.destructive,
             onPressed: () => _showCancelDialog(context, ref, booking),
             icon: LucideIcons.xCircle,
-          ),
-        if (status == 'in_progress')
-          AppButton(
-            label: 'Contact Provider',
-            onPressed: () {
-              AppSnackbar.show(context, 'Provider contact: ${booking['providerPhone'] ?? 'N/A'}', type: SnackbarType.info);
-            },
-            icon: LucideIcons.phone,
           ),
         if (status == 'awaiting_confirmation')
           Column(

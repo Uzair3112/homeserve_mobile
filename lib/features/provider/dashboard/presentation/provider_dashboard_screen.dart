@@ -316,66 +316,81 @@ class _ProviderDashboardScreenState extends ConsumerState<ProviderDashboardScree
     final scheduled = booking['scheduledAt'] as DateTime;
     final address = booking['address'] as Map<String, dynamic>?;
     final serviceLabel = AppConstants.serviceCategoryLabels[booking['service']] ?? booking['service'];
+    final customerPhone = booking['customerPhone'] as String?;
 
-    return Container(
-      padding: const EdgeInsets.all(AppConstants.spacingLg),
-      decoration: BoxDecoration(
-        color: AppColors.bgSecondary,
-        borderRadius: BorderRadius.circular(AppConstants.radiusMd),
-        border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor: AppColors.bgTertiary,
-                    child: Icon(LucideIcons.user, size: 18, color: AppColors.textMuted),
-                  ),
-                  const SizedBox(width: AppConstants.spacingSm),
-                  Text(
-                    booking['customerName'] ?? '',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                  ),
-                ],
-              ),
-              StatusBadge(status: 'requested', fontSize: 11),
-            ],
-          ),
-          const SizedBox(height: AppConstants.spacingMd),
-          _infoRow(LucideIcons.wrench, serviceLabel),
-          const SizedBox(height: AppConstants.spacingSm),
-          if (address != null) _infoRow(LucideIcons.mapPin, address['text'] ?? ''),
-          const SizedBox(height: AppConstants.spacingSm),
-          _infoRow(LucideIcons.clock, '${scheduled.day}/${scheduled.month}/${scheduled.year} ${scheduled.hour.toString().padLeft(2, '0')}:${scheduled.minute.toString().padLeft(2, '0')}'),
-          const SizedBox(height: AppConstants.spacingMd),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'Accept',
-                  onPressed: () => _acceptBooking(booking),
-                  variant: AppButtonVariant.primary,
-                  height: 40,
+    return GestureDetector(
+      onTap: () => context.push('/provider/jobs'),
+      child: Container(
+        padding: const EdgeInsets.all(AppConstants.spacingLg),
+        decoration: BoxDecoration(
+          color: AppColors.bgSecondary,
+          borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+          border: Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: AppColors.bgTertiary,
+                      child: Icon(LucideIcons.user, size: 18, color: AppColors.textMuted),
+                    ),
+                    const SizedBox(width: AppConstants.spacingSm),
+                    Text(
+                      booking['customerName'] ?? '',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(width: AppConstants.spacingSm),
-              Expanded(
-                child: AppButton(
-                  label: 'Reject',
-                  onPressed: () => _rejectBooking(booking),
-                  variant: AppButtonVariant.outline,
-                  height: 40,
-                ),
-              ),
+                StatusBadge(status: 'requested', fontSize: 11),
+              ],
+            ),
+            const SizedBox(height: AppConstants.spacingMd),
+            _infoRow(LucideIcons.wrench, serviceLabel),
+            if (customerPhone != null && customerPhone.isNotEmpty) ...[
+              const SizedBox(height: AppConstants.spacingSm),
+              _infoRow(LucideIcons.phone, customerPhone),
             ],
-          ),
-        ],
+            const SizedBox(height: AppConstants.spacingSm),
+            if (address != null) _infoRow(LucideIcons.mapPin, address['text'] ?? ''),
+            const SizedBox(height: AppConstants.spacingSm),
+            _infoRow(LucideIcons.clock, '${scheduled.day}/${scheduled.month}/${scheduled.year} ${scheduled.hour.toString().padLeft(2, '0')}:${scheduled.minute.toString().padLeft(2, '0')}'),
+            const SizedBox(height: AppConstants.spacingMd),
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    label: 'Accept',
+                    onPressed: () => _acceptBooking(booking),
+                    variant: AppButtonVariant.primary,
+                    height: 40,
+                  ),
+                ),
+                const SizedBox(width: AppConstants.spacingSm),
+                Expanded(
+                  child: AppButton(
+                    label: 'Reject',
+                    onPressed: () => _rejectBooking(booking),
+                    variant: AppButtonVariant.outline,
+                    height: 40,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppConstants.spacingSm),
+            Center(
+              child: Text(
+                'Tap for full details',
+                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

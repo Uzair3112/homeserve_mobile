@@ -156,8 +156,8 @@ class CustomerHomeScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(AppConstants.spacingLg),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF2A2A28), Color(0xFF1A1A18)],
+          gradient: LinearGradient(
+            colors: [AppColors.bgTertiary, AppColors.bgSecondary],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),

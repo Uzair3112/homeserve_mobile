@@ -37,7 +37,9 @@ class Booking extends Equatable {
   final String customerId;
   final String providerId;
   final String customerName;
+  final String customerPhone;
   final String providerName;
+  final String providerPhone;
   final String? providerPhoto;
   final String service;
   final BookingStatus status;
@@ -59,7 +61,9 @@ class Booking extends Equatable {
     required this.customerId,
     required this.providerId,
     required this.customerName,
+    this.customerPhone = '',
     required this.providerName,
+    this.providerPhone = '',
     this.providerPhoto,
     required this.service,
     required this.status,
@@ -82,7 +86,9 @@ class Booking extends Equatable {
     String? customerId,
     String? providerId,
     String? customerName,
+    String? customerPhone,
     String? providerName,
+    String? providerPhone,
     String? providerPhoto,
     String? service,
     BookingStatus? status,
@@ -104,7 +110,9 @@ class Booking extends Equatable {
       customerId: customerId ?? this.customerId,
       providerId: providerId ?? this.providerId,
       customerName: customerName ?? this.customerName,
+      customerPhone: customerPhone ?? this.customerPhone,
       providerName: providerName ?? this.providerName,
+      providerPhone: providerPhone ?? this.providerPhone,
       providerPhoto: providerPhoto ?? this.providerPhoto,
       service: service ?? this.service,
       status: status ?? this.status,
@@ -140,7 +148,9 @@ class Booking extends Equatable {
         customerId,
         providerId,
         customerName,
+        customerPhone,
         providerName,
+        providerPhone,
         providerPhoto,
         service,
         status,

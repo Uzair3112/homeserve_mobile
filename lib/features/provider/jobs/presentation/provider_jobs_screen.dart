@@ -116,6 +116,19 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                                 serviceLabel,
                                 style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                               ),
+                              if (booking['customerPhone'] != null && (booking['customerPhone'] as String).isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    Icon(LucideIcons.phone, size: 13, color: AppColors.accent),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      booking['customerPhone'] as String,
+                                      style: TextStyle(fontSize: 13, color: AppColors.accent, fontWeight: FontWeight.w500),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ],
                           ),
                         ],
@@ -292,6 +305,45 @@ class _ProviderJobsScreenState extends ConsumerState<ProviderJobsScreen> {
                           ),
                         ],
                       ],
+                      if (status == 'requested')
+                        Row(
+                          children: [
+                            Expanded(
+                              child: AppButton(
+                                label: 'Accept',
+                                icon: LucideIcons.check,
+                                onPressed: () async {
+                                  final svc = ref.read(dataServiceProvider);
+                                  await svc.updateBookingStatus(booking['id'] as String, 'confirmed');
+                                  ref.invalidate(providerBookingsMapProvider);
+                                  ref.invalidate(customerBookingsMapProvider);
+                                  ref.invalidate(bookingByIdMapProvider(booking['id'] as String));
+                                  AppSnackbar.show(context, 'Request accepted', type: SnackbarType.success);
+                                  Navigator.pop(context);
+                                  setState(() => _tabIndex = 1);
+                                },
+                                variant: AppButtonVariant.primary,
+                              ),
+                            ),
+                            const SizedBox(width: AppConstants.spacingSm),
+                            Expanded(
+                              child: AppButton(
+                                label: 'Reject',
+                                icon: LucideIcons.x,
+                                onPressed: () async {
+                                  final svc = ref.read(dataServiceProvider);
+                                  await svc.updateBookingStatus(booking['id'] as String, 'rejected');
+                                  ref.invalidate(providerBookingsMapProvider);
+                                  ref.invalidate(customerBookingsMapProvider);
+                                  ref.invalidate(bookingByIdMapProvider(booking['id'] as String));
+                                  AppSnackbar.show(context, 'Request rejected', type: SnackbarType.warning);
+                                  Navigator.pop(context);
+                                },
+                                variant: AppButtonVariant.outline,
+                              ),
+                            ),
+                          ],
+                        ),
                       if (status == 'rejected' || status == 'cancelled') ...[
                         Container(
                           padding: const EdgeInsets.all(AppConstants.spacingMd),

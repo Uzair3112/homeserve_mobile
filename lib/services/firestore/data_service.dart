@@ -19,9 +19,11 @@ abstract class DataService {
   Future<Booking> createBooking({
     required String customerId,
     required String customerName,
+    required String customerPhone,
     required String providerId,
     required String providerName,
     String? providerPhoto,
+    required String providerPhone,
     required String service,
     required DateTime scheduledAt,
     required String addressText,
